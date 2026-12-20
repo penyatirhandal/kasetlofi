@@ -33,6 +33,25 @@
             --lcd-text: #a6d189;
             --dock-bg: rgba(24, 20, 18, 0.78);
             --danger: #d46a4e;
+
+            --cassette-shell-from: #4a3a2f;
+            --cassette-shell-to: #2a211b;
+            --cassette-shell-border: #6a5545;
+            --cassette-label-bg: #e8dcc4;
+            --cassette-label-text: #241e1a;
+            --cassette-label-border: #bfb097;
+            --cassette-label-accent: #b85d43;
+            --cassette-window-bg: #181412;
+            --cassette-window-border: #332a24;
+            --cassette-reel-bg: #e8dcc4;
+            --cassette-reel-border: #3a3029;
+            --cassette-reel-hole: #181412;
+            --cassette-screw-bg: #191411;
+            --cassette-screw-border: #4e3f35;
+            --cassette-muted: #8c7a6b;
+            --cassette-badge-bg: #241e1a;
+            --cassette-badge-text: #e6a95c;
+            --cassette-tape-label: #5c4c40;
         }
 
         [data-theme="matcha"] {
@@ -48,6 +67,25 @@
             --lcd-text: #c2e8ab;
             --dock-bg: rgba(20, 27, 22, 0.78);
             --danger: #d47a5e;
+
+            --cassette-shell-from: #39472f;
+            --cassette-shell-to: #232d20;
+            --cassette-shell-border: #536647;
+            --cassette-label-bg: #e6ead2;
+            --cassette-label-text: #1f2a22;
+            --cassette-label-border: #b9c3a4;
+            --cassette-label-accent: #6f8f5d;
+            --cassette-window-bg: #141b16;
+            --cassette-window-border: #2e3b2f;
+            --cassette-reel-bg: #e6ead2;
+            --cassette-reel-border: #35452f;
+            --cassette-reel-hole: #141b16;
+            --cassette-screw-bg: #161d17;
+            --cassette-screw-border: #465841;
+            --cassette-muted: #93a487;
+            --cassette-badge-bg: #1f2a22;
+            --cassette-badge-text: #9cc487;
+            --cassette-tape-label: #5d6e52;
         }
 
         [data-theme="midnight"] {
@@ -63,6 +101,25 @@
             --lcd-text: #8ad8da;
             --dock-bg: rgba(16, 18, 30, 0.80);
             --danger: #e06c88;
+
+            --cassette-shell-from: #2f3452;
+            --cassette-shell-to: #1b1e30;
+            --cassette-shell-border: #4a5280;
+            --cassette-label-bg: #dfe3ff;
+            --cassette-label-text: #1b1e30;
+            --cassette-label-border: #aeb6e0;
+            --cassette-label-accent: #7c6fd0;
+            --cassette-window-bg: #10121e;
+            --cassette-window-border: #2a3050;
+            --cassette-reel-bg: #dfe3ff;
+            --cassette-reel-border: #3a4165;
+            --cassette-reel-hole: #10121e;
+            --cassette-screw-bg: #121424;
+            --cassette-screw-border: #3c4470;
+            --cassette-muted: #8b93bd;
+            --cassette-badge-bg: #1b1e30;
+            --cassette-badge-text: #a899f0;
+            --cassette-tape-label: #5a6296;
         }
 
         [data-theme="sunset"] {
@@ -78,6 +135,25 @@
             --lcd-text: #f7c07c;
             --dock-bg: rgba(27, 16, 21, 0.80);
             --danger: #e86868;
+
+            --cassette-shell-from: #4a2834;
+            --cassette-shell-to: #2a1820;
+            --cassette-shell-border: #6b3a4c;
+            --cassette-label-bg: #f4e3d7;
+            --cassette-label-text: #2a1820;
+            --cassette-label-border: #cfae9f;
+            --cassette-label-accent: #d46a4e;
+            --cassette-window-bg: #1b1015;
+            --cassette-window-border: #3a2029;
+            --cassette-reel-bg: #f4e3d7;
+            --cassette-reel-border: #5a3443;
+            --cassette-reel-hole: #1b1015;
+            --cassette-screw-bg: #1e1117;
+            --cassette-screw-border: #5c3342;
+            --cassette-muted: #b08a97;
+            --cassette-badge-bg: #2a1820;
+            --cassette-badge-text: #f08e6e;
+            --cassette-tape-label: #7d5563;
         }
 
         /* =========================================================
@@ -103,7 +179,26 @@
             background-image:
                 radial-gradient(circle at 12% 20%, var(--accent-glow) 0%, transparent 42%),
                 radial-gradient(circle at 88% 80%, var(--accent-glow) 0%, transparent 45%);
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
             padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+                padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+            }
         }
 
         .font-vt {
@@ -155,9 +250,61 @@
            4. CASSETTE DECK & ANIMATIONS
            ========================================================= */
         .cassette-shell {
-            background: linear-gradient(180deg, #3f332b 0%, #2a211b 100%);
-            border: 2px solid #5c4a3e;
+            background: linear-gradient(180deg, var(--cassette-shell-from) 0%, var(--cassette-shell-to) 100%);
+            border: 2px solid var(--cassette-shell-border);
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .cassette-label {
+            background-color: var(--cassette-label-bg);
+            color: var(--cassette-label-text);
+            border: 1px solid var(--cassette-label-border);
+        }
+
+        .cassette-label-head {
+            border-color: var(--cassette-label-accent);
+            color: var(--cassette-label-accent);
+        }
+
+        .cassette-window {
+            background-color: var(--cassette-window-bg);
+            border: 2px solid var(--cassette-window-border);
+        }
+
+        .cassette-reel {
+            background-color: var(--cassette-reel-bg);
+            border: 4px solid var(--cassette-reel-border);
+        }
+
+        .cassette-reel-hole {
+            background-color: var(--cassette-reel-hole);
+        }
+
+        .cassette-reel-spoke {
+            background-color: var(--cassette-reel-hole);
+            opacity: 0.3;
+        }
+
+        .cassette-screw {
+            background-color: var(--cassette-screw-bg);
+            border: 1px solid var(--cassette-screw-border);
+        }
+
+        .cassette-muted {
+            color: var(--cassette-muted);
+        }
+
+        .cassette-badge {
+            background-color: var(--cassette-badge-bg);
+            color: var(--cassette-badge-text);
+        }
+
+        .cassette-tape-label {
+            color: var(--cassette-tape-label);
+        }
+
+        #toast {
+            top: calc(1rem + env(safe-area-inset-top, 0px));
         }
 
         @keyframes spinReel {
@@ -356,7 +503,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-start lg:justify-center p-3 sm:p-5 lg:p-6 select-none">
+<body class="flex flex-col items-center justify-start lg:justify-center select-none">
 
     <!-- CRT Scanline Overlay -->
     <div id="crtOverlay" class="crt-overlay" aria-hidden="true"></div>
@@ -376,7 +523,8 @@
         <!-- Header Bar -->
         <header class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-theme" style="background-color: var(--bg-panel-alt);">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="flex items-center gap-1.5 shrink-0">
+                <img src="vendor/logo.png" alt="Logo KasetLofi.fm" class="w-9 h-9 rounded-xl border border-theme object-cover shrink-0">
+                <div class="hidden sm:flex items-center gap-1.5 shrink-0">
                     <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--danger);"></span>
                     <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
                     <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--lcd-text);"></span>
@@ -409,24 +557,24 @@
 
                     <div id="cassetteDeck" class="cassette-shell relative mx-auto max-w-sm rounded-xl p-3 sm:p-4">
                         <!-- Screws -->
-                        <span class="absolute top-2 left-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
-                        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
-                        <span class="absolute bottom-2 left-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
-                        <span class="absolute bottom-2 right-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
+                        <span class="cassette-screw absolute top-2 left-2 w-2 h-2 rounded-full"></span>
+                        <span class="cassette-screw absolute top-2 right-2 w-2 h-2 rounded-full"></span>
+                        <span class="cassette-screw absolute bottom-2 left-2 w-2 h-2 rounded-full"></span>
+                        <span class="cassette-screw absolute bottom-2 right-2 w-2 h-2 rounded-full"></span>
 
                         <!-- Cassette Label -->
-                        <div class="bg-[#e8dcc4] text-[#241e1a] rounded-lg p-3 shadow-inner border border-[#bfb097]">
-                            <div class="flex items-center justify-between border-b-2 border-[#b85d43] pb-1 mb-2.5">
-                                <span class="text-[10px] font-bold tracking-widest text-[#b85d43]">SIDE A • HI-FI</span>
-                                <span id="tapeTypeBadge" class="text-[10px] font-bold bg-[#241e1a] text-[#e6a95c] px-1.5 py-0.5 rounded">SYNTH</span>
+                        <div class="cassette-label rounded-lg p-3 shadow-inner">
+                            <div class="cassette-label-head flex items-center justify-between border-b-2 pb-1 mb-2.5">
+                                <span class="text-[10px] font-bold tracking-widest">SIDE A • HI-FI</span>
+                                <span id="tapeTypeBadge" class="cassette-badge text-[10px] font-bold px-1.5 py-0.5 rounded">LOKAL</span>
                             </div>
 
                             <!-- Reels Window -->
-                            <div class="bg-[#181412] rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3 border-2 border-[#332a24]">
-                                <div class="reel w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#e8dcc4] border-4 border-[#3a3029] flex items-center justify-center relative shrink-0">
-                                    <div class="w-3.5 h-3.5 rounded-full bg-[#181412]"></div>
-                                    <div class="absolute w-1 h-full bg-[#181412]/30"></div>
-                                    <div class="absolute h-1 w-full bg-[#181412]/30"></div>
+                            <div class="cassette-window rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3">
+                                <div class="reel cassette-reel w-11 h-11 sm:w-13 sm:h-13 rounded-full flex items-center justify-center relative shrink-0">
+                                    <div class="cassette-reel-hole w-3.5 h-3.5 rounded-full"></div>
+                                    <div class="cassette-reel-spoke absolute w-1 h-full"></div>
+                                    <div class="cassette-reel-spoke absolute h-1 w-full"></div>
                                 </div>
 
                                 <div class="flex-1 flex flex-col items-center justify-center gap-1 h-11">
@@ -439,22 +587,22 @@
                                         <span class="viz-bar w-1.5"></span>
                                         <span class="viz-bar w-1.5"></span>
                                     </div>
-                                    <span class="text-[9px] font-vt tracking-widest text-[#8c7a6b]">90 MIN</span>
+                                    <span class="cassette-muted text-[9px] font-vt tracking-widest">90 MIN</span>
                                 </div>
 
-                                <div class="reel w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#e8dcc4] border-4 border-[#3a3029] flex items-center justify-center relative shrink-0">
-                                    <div class="w-3.5 h-3.5 rounded-full bg-[#181412]"></div>
-                                    <div class="absolute w-1 h-full bg-[#181412]/30"></div>
-                                    <div class="absolute h-1 w-full bg-[#181412]/30"></div>
+                                <div class="reel cassette-reel w-11 h-11 sm:w-13 sm:h-13 rounded-full flex items-center justify-center relative shrink-0">
+                                    <div class="cassette-reel-hole w-3.5 h-3.5 rounded-full"></div>
+                                    <div class="cassette-reel-spoke absolute w-1 h-full"></div>
+                                    <div class="cassette-reel-spoke absolute h-1 w-full"></div>
                                 </div>
                             </div>
 
-                            <div class="mt-2 flex items-center justify-between text-[10px] font-bold text-[#5c4c40]">
+                            <div class="cassette-tape-label mt-2 flex items-center justify-between text-[10px] font-bold">
                                 <span id="cassetteArtist" class="truncate max-w-[160px]">KasetLofi Studio</span>
                                 <span>CHROME / 70µs</span>
                             </div>
                         </div>
-                        <div class="w-3/5 h-2.5 mx-auto mt-2.5 bg-[#181412] rounded-t border-t border-x border-[#4e3f35]"></div>
+                        <div class="cassette-window w-3/5 h-2.5 mx-auto mt-2.5 rounded-t border-t border-x" style="border-color: var(--cassette-screw-border);"></div>
                     </div>
                 </div>
 
@@ -465,12 +613,12 @@
                         <span id="lcdMode">STEREO • NORMAL</span>
                     </div>
                     <h2 id="trackTitle" class="font-vt text-2xl sm:text-3xl tracking-wide truncate">
-                        Hujan Sore di Jakarta
+                        Belum Ada Musik
                     </h2>
                     <div class="flex items-center justify-between gap-2 mt-1 text-xs opacity-90">
-                        <span id="trackArtist" class="truncate">Lofi Beat Bawaan</span>
+                        <span id="trackArtist" class="truncate">Scan musik di HP lewat Pengaturan</span>
                         <span class="font-vt text-lg shrink-0">
-                            <span id="currentTime">00:00</span> / <span id="durationTime">03:00</span>
+                            <span id="currentTime">00:00</span> / <span id="durationTime">00:00</span>
                         </span>
                     </div>
                 </div>
@@ -517,7 +665,7 @@
                         <h3 class="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
                             <i class="ph ph-queue text-base"></i> Musik Lainnya / Antrean
                         </h3>
-                        <span id="mobileQueueCount" class="text-[10px] text-muted px-2 py-0.5 rounded-full border border-theme">3 lagu</span>
+                        <span id="mobileQueueCount" class="text-[10px] text-muted px-2 py-0.5 rounded-full border border-theme">0 lagu</span>
                     </div>
                     <div id="mobileTrackList" class="flex flex-col gap-2"></div>
                 </div>
@@ -537,6 +685,46 @@
                         <button id="newPlaylistBtn" type="button" class="btn-primary px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1">
                             <i class="ph ph-plus-circle text-sm"></i> Playlist Baru
                         </button>
+                    </div>
+
+                    <!-- Playlist Cassette Player -->
+                    <div id="playlistDeck" class="cassette-shell rounded-xl p-2.5 sm:p-3 relative shrink-0">
+                        <div class="flex items-center justify-between px-0.5 mb-1.5">
+                            <span class="cassette-muted text-[9px] uppercase tracking-widest">Pemutar Playlist</span>
+                            <span id="playlistDeckLabel" class="cassette-badge text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">SEMUA</span>
+                        </div>
+                        <div class="cassette-label rounded-lg p-2.5 shadow-inner">
+                            <div class="flex items-center gap-2.5">
+                                <div class="reel cassette-reel w-8 h-8 rounded-full flex items-center justify-center relative shrink-0">
+                                    <div class="cassette-reel-hole w-2.5 h-2.5 rounded-full"></div>
+                                    <div class="cassette-reel-spoke absolute w-0.5 h-full"></div>
+                                    <div class="cassette-reel-spoke absolute h-0.5 w-full"></div>
+                                </div>
+                                <div class="min-w-0 flex-1 text-center">
+                                    <div id="plTrackTitle" class="text-xs font-bold truncate">Belum ada lagu</div>
+                                    <div id="plTrackArtist" class="text-[10px] opacity-80 truncate">Scan musik di HP</div>
+                                    <div class="font-vt text-[11px] mt-0.5">
+                                        <span id="plCurrentTime">00:00</span> / <span id="plDurationTime">00:00</span>
+                                    </div>
+                                </div>
+                                <div class="reel cassette-reel w-8 h-8 rounded-full flex items-center justify-center relative shrink-0">
+                                    <div class="cassette-reel-hole w-2.5 h-2.5 rounded-full"></div>
+                                    <div class="cassette-reel-spoke absolute w-0.5 h-full"></div>
+                                    <div class="cassette-reel-spoke absolute h-0.5 w-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center gap-2 mt-2">
+                            <button id="plPrevBtn" type="button" title="Lagu sebelumnya" class="btn-retro w-8 h-8 rounded-lg flex items-center justify-center">
+                                <i class="ph-fill ph-skip-back text-base"></i>
+                            </button>
+                            <button id="plPlayPauseBtn" type="button" title="Putar / Jeda" class="btn-primary w-10 h-10 rounded-xl flex items-center justify-center">
+                                <i id="plPlayPauseIcon" class="ph-fill ph-play text-xl ml-0.5"></i>
+                            </button>
+                            <button id="plNextBtn" type="button" title="Lagu berikutnya" class="btn-retro w-8 h-8 rounded-lg flex items-center justify-center">
+                                <i class="ph-fill ph-skip-forward text-base"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Playlist Tabs -->
@@ -818,6 +1006,16 @@
                 volumeBar: byId('volumeBar'),
 
                 playlistTabs: byId('playlistTabs'),
+                playlistDeck: byId('playlistDeck'),
+                playlistDeckLabel: byId('playlistDeckLabel'),
+                plTrackTitle: byId('plTrackTitle'),
+                plTrackArtist: byId('plTrackArtist'),
+                plCurrentTime: byId('plCurrentTime'),
+                plDurationTime: byId('plDurationTime'),
+                plPrevBtn: byId('plPrevBtn'),
+                plPlayPauseBtn: byId('plPlayPauseBtn'),
+                plPlayPauseIcon: byId('plPlayPauseIcon'),
+                plNextBtn: byId('plNextBtn'),
                 newPlaylistBtn: byId('newPlaylistBtn'),
                 playlistForm: byId('playlistForm'),
                 playlistNameInput: byId('playlistNameInput'),
@@ -855,38 +1053,10 @@
             // =========================================================
             // 3. STATE
             // =========================================================
-            const BUILTIN_TRACKS = [
-                {
-                    id: 'synth-1',
-                    title: 'Hujan Sore di Jakarta',
-                    artist: 'Lofi Beat Bawaan',
-                    type: 'synth',
-                    duration: 180,
-                    bpm: 72,
-                    chords: [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 349.23]]
-                },
-                {
-                    id: 'synth-2',
-                    title: 'Kopi Tubruk Tengah Malam',
-                    artist: 'Lofi Beat Bawaan',
-                    type: 'synth',
-                    duration: 195,
-                    bpm: 68,
-                    chords: [[293.66, 349.23, 440.00, 523.25], [196.00, 246.94, 293.66, 349.23], [261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00]]
-                },
-                {
-                    id: 'synth-3',
-                    title: 'Lampu Kota & Kaset Lama',
-                    artist: 'Lofi Beat Bawaan',
-                    type: 'synth',
-                    duration: 210,
-                    bpm: 76,
-                    chords: [[220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [261.63, 329.63, 392.00, 493.88], [164.81, 196.00, 246.94, 293.66]]
-                }
-            ];
-
-            let tracks = [...BUILTIN_TRACKS];
-            let currentTrackIndex = 0;
+            let tracks = [];
+            let currentTrackIndex = -1;
+            let playQueueIds = [];
+            let queuePos = -1;
             let isPlaying = false;
             let isShuffle = false;
             let repeatMode = 'all'; // 'all' | 'one' | 'off'
@@ -908,13 +1078,8 @@
                 customPlaylists = [];
             }
 
-            // Web Audio API State
+            // Web Audio API State (hanya untuk suara ambient)
             let audioCtx = null;
-            let synthMasterGain = null;
-            let synthTimer = null;
-            let synthStep = 0;
-            let synthElapsed = 0;
-            let synthProgressTimer = null;
             const ambientNodes = { rain: null, vinyl: null, cafe: null };
 
             // =========================================================
@@ -943,6 +1108,15 @@
                 return (filename || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Lagu Tanpa Judul';
             }
 
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
             function isDesktop() {
                 return window.matchMedia('(min-width: 1024px)').matches;
             }
@@ -955,9 +1129,6 @@
                         return null;
                     }
                     audioCtx = new AudioContextClass();
-                    synthMasterGain = audioCtx.createGain();
-                    synthMasterGain.gain.value = isMuted ? 0 : masterVolume * 0.45;
-                    synthMasterGain.connect(audioCtx.destination);
                 }
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume().catch(() => {});
@@ -1063,114 +1234,6 @@
             }
 
             // =========================================================
-            // 7. WEB AUDIO SYNTH ENGINE (3 Built-in Lofi Beats)
-            // =========================================================
-            function stopSynthEngine() {
-                if (synthTimer) {
-                    clearInterval(synthTimer);
-                    synthTimer = null;
-                }
-                if (synthProgressTimer) {
-                    clearInterval(synthProgressTimer);
-                    synthProgressTimer = null;
-                }
-            }
-
-            function playSoftChord(freqs, ctx, dest) {
-                const now = ctx.currentTime;
-                freqs.forEach((f) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    const filter = ctx.createBiquadFilter();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(f, now);
-
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(850, now);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.06, now + 0.12);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
-
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(dest);
-                    osc.start(now);
-                    osc.stop(now + 2.5);
-                });
-            }
-
-            function playKick(ctx, dest) {
-                const now = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(115, now);
-                osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
-                gain.gain.setValueAtTime(0.28, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-                osc.connect(gain);
-                gain.connect(dest);
-                osc.start(now);
-                osc.stop(now + 0.24);
-            }
-
-            function playHat(ctx, dest) {
-                const bufferSize = Math.floor(ctx.sampleRate * 0.04);
-                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                const noise = ctx.createBufferSource();
-                noise.buffer = buffer;
-
-                const filter = ctx.createBiquadFilter();
-                filter.type = 'highpass';
-                filter.frequency.value = 6500;
-
-                const gain = ctx.createGain();
-                gain.gain.setValueAtTime(0.045, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(dest);
-                noise.start();
-            }
-
-            function startSynthEngine(track) {
-                stopSynthEngine();
-                const ctx = ensureAudioContext();
-                if (!ctx || !synthMasterGain) return;
-
-                const beatMs = (60 / (track.bpm || 72)) * 1000;
-                const tick = () => {
-                    if (!isPlaying || !audioCtx) return;
-                    const stepInBar = synthStep % 8;
-                    if (stepInBar === 0) {
-                        const chordIdx = Math.floor(synthStep / 8) % track.chords.length;
-                        playSoftChord(track.chords[chordIdx], ctx, synthMasterGain);
-                        playKick(ctx, synthMasterGain);
-                    } else if (stepInBar === 4) {
-                        playKick(ctx, synthMasterGain);
-                    }
-                    if (stepInBar % 2 === 0) playHat(ctx, synthMasterGain);
-                    synthStep++;
-                };
-
-                tick();
-                synthTimer = setInterval(tick, beatMs / 2);
-                synthProgressTimer = setInterval(() => {
-                    if (!isPlaying) return;
-                    synthElapsed += 0.25;
-                    if (synthElapsed >= track.duration) {
-                        handleTrackEnded();
-                        return;
-                    }
-                    updateProgressUI(synthElapsed, track.duration);
-                }, 250);
-            }
-
-            // =========================================================
             // 8. AMBIENT SOUND MIXER (Rain, Vinyl, Cafe)
             // =========================================================
             function createNoiseBuffer(ctx, type) {
@@ -1268,57 +1331,124 @@
             }
 
             // =========================================================
-            // 9. PLAYBACK ENGINE
+            // 9. PLAYBACK ENGINE (antrean per playlist)
             // =========================================================
+            function getTrackById(id) {
+                return tracks.find((t) => t.id === id) || null;
+            }
+
+            function getActivePlaylistTracks() {
+                if (activePlaylistId !== 'all') {
+                    const pl = customPlaylists.find((p) => p.id === activePlaylistId);
+                    if (pl) return pl.trackIds.map(getTrackById).filter(Boolean);
+                }
+                return tracks.slice();
+            }
+
+            function resolveQueue() {
+                const queue = playQueueIds.map(getTrackById).filter(Boolean);
+                playQueueIds = queue.map((t) => t.id);
+                if (!queue.length) {
+                    queuePos = -1;
+                } else if (queuePos < 0 || queuePos >= queue.length) {
+                    queuePos = 0;
+                }
+                return queue;
+            }
+
+            function setQueue(list, startTrackId = null) {
+                playQueueIds = (list || []).map((t) => t.id);
+                queuePos = startTrackId ? playQueueIds.indexOf(startTrackId) : 0;
+                if (queuePos < 0) queuePos = playQueueIds.length ? 0 : -1;
+            }
+
             function updateProgressUI(current, duration) {
                 if (el.currentTime) el.currentTime.textContent = formatTime(current);
                 if (el.durationTime) el.durationTime.textContent = formatTime(duration);
+                if (el.plCurrentTime) el.plCurrentTime.textContent = formatTime(current);
+                if (el.plDurationTime) el.plDurationTime.textContent = formatTime(duration);
                 if (el.seekBar && duration > 0) {
                     el.seekBar.value = Math.min(100, Math.max(0, (current / duration) * 100));
                 }
             }
 
+            function syncPlaylistPlayer() {
+                const track = tracks[currentTrackIndex] || null;
+                const playing = !!track && isPlaying;
+                if (el.playlistDeck) el.playlistDeck.classList.toggle('playing', playing);
+                if (el.plTrackTitle) el.plTrackTitle.textContent = track ? track.title : 'Belum ada lagu';
+                if (el.plTrackArtist) el.plTrackArtist.textContent = track ? track.artist : 'Scan musik di HP';
+                if (el.plPlayPauseIcon) {
+                    el.plPlayPauseIcon.className = playing ? 'ph-fill ph-pause text-xl' : 'ph-fill ph-play text-xl ml-0.5';
+                }
+                const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
+                if (el.playlistDeckLabel) el.playlistDeckLabel.textContent = activePl ? activePl.name : 'SEMUA';
+            }
+
             function updateTransportUI() {
-                if (el.cassetteDeck) el.cassetteDeck.classList.toggle('playing', isPlaying);
+                const hasTrack = !!tracks[currentTrackIndex];
+                if (el.cassetteDeck) el.cassetteDeck.classList.toggle('playing', isPlaying && hasTrack);
                 if (el.playPauseIcon) {
                     el.playPauseIcon.className = isPlaying ? 'ph-fill ph-pause text-3xl' : 'ph-fill ph-play text-3xl ml-0.5';
                 }
                 if (el.lcdStatus) {
-                    el.lcdStatus.textContent = isPlaying ? '▶ SEDANG DIPUTAR' : '● DIJEDA / SIAP';
+                    el.lcdStatus.textContent = !hasTrack ? '● SIAP PUTAR' : isPlaying ? '▶ SEDANG DIPUTAR' : '● DIJEDA / SIAP';
                 }
                 if (el.lcdMode) {
                     const repLabel = repeatMode === 'one' ? 'ULANG 1' : repeatMode === 'all' ? 'ULANG SEMUA' : 'NORMAL';
                     el.lcdMode.textContent = `${isShuffle ? 'ACAK • ' : 'STEREO • '}${repLabel}`;
                 }
                 renderTrackList();
+                syncPlaylistPlayer();
+            }
+
+            function renderEmptyPlayer() {
+                currentTrackIndex = -1;
+                isPlaying = false;
+                if (el.audioPlayer) {
+                    el.audioPlayer.pause();
+                    el.audioPlayer.removeAttribute('src');
+                }
+                if (el.trackTitle) el.trackTitle.textContent = 'Belum Ada Musik';
+                if (el.trackArtist) el.trackArtist.textContent = 'Scan musik di HP lewat Pengaturan';
+                if (el.cassetteArtist) el.cassetteArtist.textContent = 'KasetLofi Studio';
+                if (el.tapeTypeBadge) el.tapeTypeBadge.textContent = 'LOKAL';
+                updateProgressUI(0, 0);
+                updateTransportUI();
             }
 
             function loadTrack(index, autoPlay = false) {
-                if (tracks.length === 0) return;
+                if (!tracks.length) {
+                    renderEmptyPlayer();
+                    return;
+                }
                 currentTrackIndex = ((index % tracks.length) + tracks.length) % tracks.length;
                 const track = tracks[currentTrackIndex];
 
-                stopSynthEngine();
+                // Selaraskan posisi antrean dengan lagu yang dimuat
+                const qIdx = playQueueIds.indexOf(track.id);
+                if (qIdx >= 0) {
+                    queuePos = qIdx;
+                } else if (!playQueueIds.length) {
+                    playQueueIds = tracks.map((t) => t.id);
+                    queuePos = currentTrackIndex;
+                }
+
                 if (el.audioPlayer) {
                     el.audioPlayer.pause();
                     el.audioPlayer.currentTime = 0;
                 }
-                synthElapsed = 0;
-                synthStep = 0;
 
                 if (el.trackTitle) el.trackTitle.textContent = track.title;
                 if (el.trackArtist) el.trackArtist.textContent = track.artist;
                 if (el.cassetteArtist) el.cassetteArtist.textContent = track.artist;
-                if (el.tapeTypeBadge) el.tapeTypeBadge.textContent = track.type === 'local' ? 'LOKAL' : 'SYNTH';
+                if (el.tapeTypeBadge) el.tapeTypeBadge.textContent = 'LOKAL';
 
-                if (track.type === 'local' && el.audioPlayer) {
+                if (el.audioPlayer) {
                     el.audioPlayer.src = track.url;
                     el.audioPlayer.volume = isMuted ? 0 : masterVolume;
-                    updateProgressUI(0, track.duration || 0);
-                } else {
-                    if (el.audioPlayer) el.audioPlayer.removeAttribute('src');
-                    updateProgressUI(0, track.duration || 180);
                 }
+                updateProgressUI(0, track.duration || 0);
 
                 if (autoPlay) {
                     playTrack();
@@ -1332,42 +1462,101 @@
                 const track = tracks[currentTrackIndex];
                 if (!track) return;
                 isPlaying = true;
-                if (track.type === 'local' && el.audioPlayer) {
-                    stopSynthEngine();
+                if (el.audioPlayer) {
+                    if (el.audioPlayer.ended) el.audioPlayer.currentTime = 0;
+                    el.audioPlayer.volume = isMuted ? 0 : masterVolume;
                     el.audioPlayer.play().catch(() => {
                         isPlaying = false;
                         showToast('Gagal memutar lagu ini. Coba scan ulang musik di HP.');
                         updateTransportUI();
                     });
-                } else {
-                    startSynthEngine(track);
                 }
                 updateTransportUI();
             }
 
             function pauseTrack() {
                 isPlaying = false;
-                stopSynthEngine();
                 if (el.audioPlayer) el.audioPlayer.pause();
                 updateTransportUI();
             }
 
+            function togglePlayback() {
+                if (!tracks.length) {
+                    showToast('Belum ada musik. Scan musik di HP dulu.');
+                    return;
+                }
+                if (isPlaying) {
+                    pauseTrack();
+                    return;
+                }
+                if (currentTrackIndex < 0) {
+                    const list = getActivePlaylistTracks();
+                    if (!list.length) {
+                        showToast('Playlist ini masih kosong.');
+                        return;
+                    }
+                    setQueue(list, list[0].id);
+                    const idx = tracks.findIndex((t) => t.id === list[0].id);
+                    if (idx >= 0) loadTrack(idx, true);
+                    return;
+                }
+                playTrack();
+            }
+
+            function playQueueStep(delta, autoPlay = true) {
+                if (!tracks.length) {
+                    showToast('Belum ada musik. Scan musik di HP dulu.');
+                    return;
+                }
+                let queue = resolveQueue();
+                if (!queue.length) {
+                    setQueue(tracks, tracks[Math.max(0, currentTrackIndex)]?.id || null);
+                    queue = resolveQueue();
+                }
+                if (!queue.length) return;
+
+                if (isShuffle && queue.length > 1) {
+                    let next;
+                    do {
+                        next = Math.floor(Math.random() * queue.length);
+                    } while (next === queuePos);
+                    queuePos = next;
+                } else {
+                    queuePos = ((queuePos + delta) % queue.length + queue.length) % queue.length;
+                }
+                const target = queue[queuePos];
+                const globalIdx = tracks.findIndex((t) => t.id === target.id);
+                if (globalIdx >= 0) loadTrack(globalIdx, autoPlay);
+            }
+
             function handleTrackEnded() {
+                if (currentTrackIndex < 0) return;
                 if (repeatMode === 'one') {
                     loadTrack(currentTrackIndex, true);
                     return;
                 }
-                if (isShuffle && tracks.length > 1) {
-                    let next;
-                    do {
-                        next = Math.floor(Math.random() * tracks.length);
-                    } while (next === currentTrackIndex);
-                    loadTrack(next, true);
+                const queue = resolveQueue();
+                const currentId = tracks[currentTrackIndex]?.id;
+                if (queue.length && queue.some((t) => t.id === currentId)) {
+                    if (isShuffle) {
+                        playQueueStep(1, true);
+                        return;
+                    }
+                    if (queuePos < queue.length - 1) {
+                        playQueueStep(1, true);
+                    } else if (repeatMode === 'all') {
+                        queuePos = 0;
+                        const first = queue[0];
+                        const idx = tracks.findIndex((t) => t.id === first.id);
+                        if (idx >= 0) loadTrack(idx, true);
+                    } else {
+                        pauseTrack();
+                    }
                     return;
                 }
                 if (currentTrackIndex < tracks.length - 1) {
                     loadTrack(currentTrackIndex + 1, true);
-                } else if (repeatMode === 'all') {
+                } else if (repeatMode === 'all' && tracks.length) {
                     loadTrack(0, true);
                 } else {
                     pauseTrack();
@@ -1375,18 +1564,26 @@
             }
 
             // Transport Listeners
-            if (el.playPauseBtn) el.playPauseBtn.addEventListener('click', () => (isPlaying ? pauseTrack() : playTrack()));
-            if (el.prevBtn) el.prevBtn.addEventListener('click', () => loadTrack(currentTrackIndex - 1, isPlaying));
-            if (el.nextBtn) {
-                el.nextBtn.addEventListener('click', () => {
-                    if (isShuffle && tracks.length > 1) {
-                        const rand = Math.floor(Math.random() * tracks.length);
-                        loadTrack(rand, isPlaying);
-                    } else {
-                        loadTrack(currentTrackIndex + 1, isPlaying);
-                    }
-                });
-            }
+            if (el.playPauseBtn) el.playPauseBtn.addEventListener('click', togglePlayback);
+            if (el.prevBtn) el.prevBtn.addEventListener('click', () => {
+                if (currentTrackIndex < 0) { togglePlayback(); return; }
+                playQueueStep(-1, isPlaying);
+            });
+            if (el.nextBtn) el.nextBtn.addEventListener('click', () => {
+                if (currentTrackIndex < 0) { togglePlayback(); return; }
+                playQueueStep(1, isPlaying);
+            });
+
+            // Playlist Mini Deck Listeners
+            if (el.plPlayPauseBtn) el.plPlayPauseBtn.addEventListener('click', togglePlayback);
+            if (el.plPrevBtn) el.plPrevBtn.addEventListener('click', () => {
+                if (currentTrackIndex < 0) { togglePlayback(); return; }
+                playQueueStep(-1, isPlaying);
+            });
+            if (el.plNextBtn) el.plNextBtn.addEventListener('click', () => {
+                if (currentTrackIndex < 0) { togglePlayback(); return; }
+                playQueueStep(1, isPlaying);
+            });
 
             if (el.shuffleBtn) {
                 el.shuffleBtn.addEventListener('click', () => {
@@ -1413,12 +1610,11 @@
                 el.seekBar.addEventListener('input', (e) => {
                     const pct = parseFloat(e.target.value) / 100;
                     const track = tracks[currentTrackIndex];
-                    if (!track) return;
-                    if (track.type === 'local' && el.audioPlayer && Number.isFinite(el.audioPlayer.duration)) {
+                    if (!track || !el.audioPlayer) return;
+                    if (Number.isFinite(el.audioPlayer.duration) && el.audioPlayer.duration > 0) {
                         el.audioPlayer.currentTime = pct * el.audioPlayer.duration;
-                    } else {
-                        synthElapsed = pct * track.duration;
-                        updateProgressUI(synthElapsed, track.duration);
+                    } else if (track.duration > 0) {
+                        updateProgressUI(pct * track.duration, track.duration);
                     }
                 });
             }
@@ -1426,9 +1622,6 @@
             function applyVolume() {
                 const vol = isMuted ? 0 : masterVolume;
                 if (el.audioPlayer) el.audioPlayer.volume = vol;
-                if (synthMasterGain && audioCtx) {
-                    synthMasterGain.gain.setTargetAtTime(vol * 0.45, audioCtx.currentTime, 0.04);
-                }
                 if (el.volumeIcon) {
                     el.volumeIcon.className = vol === 0
                         ? 'ph ph-speaker-slash text-lg'
@@ -1455,15 +1648,18 @@
 
             if (el.audioPlayer) {
                 el.audioPlayer.addEventListener('timeupdate', () => {
-                    if (tracks[currentTrackIndex]?.type === 'local') {
-                        updateProgressUI(el.audioPlayer.currentTime, el.audioPlayer.duration || 0);
+                    const track = tracks[currentTrackIndex];
+                    if (track) {
+                        updateProgressUI(el.audioPlayer.currentTime, el.audioPlayer.duration || track.duration || 0);
                     }
                 });
                 el.audioPlayer.addEventListener('loadedmetadata', () => {
                     const track = tracks[currentTrackIndex];
-                    if (track && track.type === 'local') {
-                        track.duration = el.audioPlayer.duration || 0;
-                        updateProgressUI(el.audioPlayer.currentTime, track.duration);
+                    if (track) {
+                        if (Number.isFinite(el.audioPlayer.duration) && el.audioPlayer.duration > 0) {
+                            track.duration = el.audioPlayer.duration;
+                        }
+                        updateProgressUI(el.audioPlayer.currentTime, track.duration || 0);
                     }
                 });
                 el.audioPlayer.addEventListener('ended', handleTrackEnded);
@@ -1473,7 +1669,6 @@
             // 10. SCAN MUSIK DI HP ANDROID (MediaStore via plugin native)
             // =========================================================
             const DEVICE_MUSIC_LABEL = 'Musik HP';
-            const BUILTIN_COUNT = BUILTIN_TRACKS.length;
 
             function getMusicScanner() {
                 const cap = window.Capacitor;
@@ -1498,7 +1693,7 @@
             }
 
             function updateFolderBanner() {
-                const localCount = tracks.filter((t) => t.type === 'local').length;
+                const localCount = tracks.length;
                 if (localCount > 0) {
                     const text = `${activeFolderName || DEVICE_MUSIC_LABEL} • ${localCount} lagu dimuat`;
                     if (el.folderBannerText) el.folderBannerText.textContent = text;
@@ -1517,15 +1712,15 @@
             }
 
             function applyScannedTracks(scannedTracks) {
-                const wasLocal = tracks[currentTrackIndex]?.type === 'local';
+                const currentId = tracks[currentTrackIndex]?.id || null;
 
                 tracks.forEach((t) => {
-                    if (t.type === 'local' && t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
+                    if (t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
                 });
 
                 const scanner = getMusicScanner();
                 const convert = scanner ? scanner.convertFileSrc : (uri) => uri;
-                const nextTracks = [...BUILTIN_TRACKS];
+                const nextTracks = [];
 
                 (Array.isArray(scannedTracks) ? scannedTracks : []).forEach((item) => {
                     if (!item || !item.contentUri) return;
@@ -1543,23 +1738,23 @@
                 });
 
                 tracks = nextTracks;
-                activeFolderName = tracks.length > BUILTIN_COUNT ? DEVICE_MUSIC_LABEL : '';
+                activeFolderName = tracks.length ? DEVICE_MUSIC_LABEL : '';
+                updateFolderBanner();
 
-                if (tracks.length <= BUILTIN_COUNT) {
-                    if (wasLocal) loadTrack(0, false);
-                    else {
-                        currentTrackIndex = Math.min(currentTrackIndex, tracks.length - 1);
-                        updateFolderBanner();
-                        renderTrackList();
-                    }
+                if (!tracks.length) {
+                    playQueueIds = [];
+                    queuePos = -1;
+                    renderEmptyPlayer();
                     showToast('Tidak ada musik yang ditemukan di HP.');
                     return;
                 }
 
-                loadTrack(BUILTIN_COUNT, false);
-                updateFolderBanner();
-                renderTrackList();
-                showToast(`${tracks.length - BUILTIN_COUNT} lagu ditemukan di HP.`);
+                playQueueIds = tracks.map((t) => t.id);
+                const keepIdx = currentId ? tracks.findIndex((t) => t.id === currentId) : -1;
+                const startIdx = keepIdx >= 0 ? keepIdx : 0;
+                queuePos = startIdx;
+                loadTrack(startIdx, false);
+                showToast(`${tracks.length} lagu ditemukan di HP.`);
             }
 
             async function scanDeviceMusic() {
@@ -1583,15 +1778,15 @@
             }
 
             function clearLocalTracks() {
-                const wasLocal = tracks[currentTrackIndex]?.type === 'local';
                 tracks.forEach((t) => {
-                    if (t.type === 'local' && t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
+                    if (t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
                 });
-                tracks = [...BUILTIN_TRACKS];
+                tracks = [];
+                playQueueIds = [];
+                queuePos = -1;
                 activeFolderName = '';
                 updateFolderBanner();
-                if (wasLocal) loadTrack(0, false);
-                else renderTrackList();
+                renderEmptyPlayer();
                 showToast('Daftar musik HP dibersihkan.');
             }
 
@@ -1621,10 +1816,11 @@
                 el.playlistTabs.appendChild(allBtn);
 
                 customPlaylists.forEach((pl) => {
+                    const existingCount = pl.trackIds.filter((id) => tracks.some((t) => t.id === id)).length;
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${activePlaylistId === pl.id ? 'btn-primary' : 'btn-retro'}`;
-                    btn.textContent = `${pl.name} (${pl.trackIds.length})`;
+                    btn.textContent = `${pl.name} (${existingCount})`;
                     btn.addEventListener('click', () => {
                         activePlaylistId = pl.id;
                         renderTrackList();
@@ -1645,6 +1841,17 @@
                 }
             }
 
+            function playFromList(list, track) {
+                const idx = tracks.findIndex((t) => t.id === track.id);
+                if (idx < 0) return;
+                setQueue(list, track.id);
+                if (idx === currentTrackIndex) {
+                    togglePlayback();
+                } else {
+                    loadTrack(idx, true);
+                }
+            }
+
             function renderTrackList() {
                 renderPlaylistTabs();
                 if (!el.trackList) return;
@@ -1652,25 +1859,30 @@
 
                 const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
                 const q = searchQuery.trim().toLowerCase();
+                const sourceTracks = getActivePlaylistTracks();
 
-                const filtered = tracks
-                    .map((track, idx) => ({ track, idx }))
-                    .filter(({ track }) => {
-                        if (activePl && !activePl.trackIds.includes(track.id)) return false;
-                        if (!q) return true;
-                        return (
-                            track.title.toLowerCase().includes(q) ||
-                            (track.artist && track.artist.toLowerCase().includes(q)) ||
-                            (track.folder && track.folder.toLowerCase().includes(q))
-                        );
-                    });
+                const visibleTracks = sourceTracks.filter((track) => {
+                    if (!q) return true;
+                    return (
+                        (track.title && track.title.toLowerCase().includes(q)) ||
+                        (track.artist && track.artist.toLowerCase().includes(q)) ||
+                        (track.folder && track.folder.toLowerCase().includes(q))
+                    );
+                });
 
-                if (filtered.length === 0) {
-                    el.trackList.innerHTML = `<div class="text-center text-xs text-muted py-6 border border-dashed border-theme rounded-xl">Tidak ada lagu di tampilan ini.</div>`;
+                if (visibleTracks.length === 0) {
+                    const emptyMsg = tracks.length === 0
+                        ? 'Belum ada lagu. Scan musik di HP lewat menu Pengaturan.'
+                        : 'Tidak ada lagu di tampilan ini.';
+                    el.trackList.innerHTML = `<div class="text-center text-xs text-muted py-6 px-3 border border-dashed border-theme rounded-xl">${emptyMsg}</div>`;
+                    renderMobileQueue();
+                    syncPlaylistPlayer();
                     return;
                 }
 
-                filtered.forEach(({ track, idx }) => {
+                visibleTracks.forEach((track) => {
+                    const idx = tracks.findIndex((t) => t.id === track.id);
+                    if (idx < 0) return;
                     const isActive = idx === currentTrackIndex;
                     const row = document.createElement('div');
                     row.className = `flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-colors cursor-pointer ${
@@ -1684,9 +1896,7 @@
                             ? `<button type="button" class="btn-pl-add p-1.5 rounded-lg text-muted hover:text-[var(--accent)] hover:bg-black/25" title="Tambah ke playlist terakhir"><i class="ph ph-list-plus text-base"></i></button>`
                             : '';
 
-                    const delBtn = track.type === 'local'
-                        ? `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus dari daftar"><i class="ph ph-trash text-base"></i></button>`
-                        : `<span class="text-[11px] font-vt text-muted pr-1">${formatTime(track.duration)}</span>`;
+                    const delBtn = `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus dari daftar"><i class="ph ph-trash text-base"></i></button>`;
 
                     row.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1694,10 +1904,10 @@
                                 <i class="ph-fill ${isActive && isPlaying ? 'ph-waveform' : 'ph-music-note'} text-base"></i>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${track.title}</div>
+                                <div class="text-xs font-bold truncate">${escapeHtml(track.title)}</div>
                                 <div class="text-[10px] text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="uppercase px-1 rounded border border-theme text-[9px]">${track.type === 'local' ? 'HP' : track.type}</span>
-                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${track.folder}</span>` : ''}
+                                    <span class="uppercase px-1 rounded border border-theme text-[9px]">HP</span>
+                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${escapeHtml(track.folder)}</span>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -1706,8 +1916,7 @@
 
                     row.addEventListener('click', (e) => {
                         if (e.target.closest('button')) return;
-                        if (idx === currentTrackIndex) isPlaying ? pauseTrack() : playTrack();
-                        else loadTrack(idx, true);
+                        playFromList(visibleTracks, track);
                     });
 
                     const addBtn = row.querySelector('.btn-pl-add');
@@ -1715,6 +1924,7 @@
                         addBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
                             const target = customPlaylists[customPlaylists.length - 1];
+                            if (!target) return;
                             if (!target.trackIds.includes(track.id)) {
                                 target.trackIds.push(track.id);
                                 savePlaylists();
@@ -1746,11 +1956,34 @@
                                 pl.trackIds = pl.trackIds.filter((id) => id !== track.id);
                             });
                             savePlaylists();
+
                             tracks.splice(idx, 1);
-                            if (idx === currentTrackIndex) loadTrack(0, false);
-                            else if (idx < currentTrackIndex) currentTrackIndex--;
-                            updateFolderBanner();
-                            renderTrackList();
+                            playQueueIds = playQueueIds.filter((id) => id !== track.id);
+                            if (queuePos >= playQueueIds.length) queuePos = playQueueIds.length - 1;
+
+                            if (!tracks.length) {
+                                playQueueIds = [];
+                                queuePos = -1;
+                                activeFolderName = '';
+                                updateFolderBanner();
+                                renderEmptyPlayer();
+                            } else if (idx === currentTrackIndex) {
+                                let remaining = resolveQueue();
+                                if (!remaining.length) {
+                                    playQueueIds = tracks.map((t) => t.id);
+                                    queuePos = Math.min(idx, tracks.length - 1);
+                                    remaining = resolveQueue();
+                                }
+                                const target = remaining[Math.max(0, queuePos)];
+                                const globalIdx = target ? tracks.findIndex((t) => t.id === target.id) : -1;
+                                updateFolderBanner();
+                                if (globalIdx >= 0) loadTrack(globalIdx, false);
+                                else renderEmptyPlayer();
+                            } else {
+                                if (idx < currentTrackIndex) currentTrackIndex--;
+                                updateFolderBanner();
+                                renderTrackList();
+                            }
                             showToast('Lagu dihapus dari daftar putar.');
                         });
                     }
@@ -1759,6 +1992,7 @@
                 });
 
                 renderMobileQueue();
+                syncPlaylistPlayer();
             }
 
             function renderMobileQueue() {
@@ -1770,7 +2004,7 @@
                 }
 
                 if (tracks.length === 0) {
-                    el.mobileTrackList.innerHTML = `<div class="text-center text-xs text-muted py-4 border border-dashed border-theme rounded-xl">Belum ada lagu di antrean.</div>`;
+                    el.mobileTrackList.innerHTML = `<div class="text-center text-xs text-muted py-4 px-3 border border-dashed border-theme rounded-xl">Belum ada lagu. Scan musik di HP lewat Pengaturan.</div>`;
                     return;
                 }
 
@@ -1782,27 +2016,24 @@
                     }`;
                     if (isActive) row.style.backgroundColor = 'var(--accent-glow)';
 
-                    const sourceLabel = track.type === 'local' ? 'Musik HP' : 'Beat Bawaan';
-
                     row.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: ${isActive ? 'var(--accent)' : 'rgba(0,0,0,0.28)'}; color: ${isActive ? 'var(--bg-main)' : 'var(--text-muted)'};">
                                 <i class="ph-fill ${isActive && isPlaying ? 'ph-waveform' : 'ph-music-note'} text-base"></i>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${track.title}</div>
+                                <div class="text-xs font-bold truncate">${escapeHtml(track.title)}</div>
                                 <div class="text-[10px] text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="px-1.5 rounded border border-theme text-[9px]">${sourceLabel}</span>
-                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${track.folder}</span>` : `<span class="truncate max-w-[130px]">${track.artist}</span>`}
+                                    <span class="px-1.5 rounded border border-theme text-[9px]">Musik HP</span>
+                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${escapeHtml(track.folder)}</span>` : `<span class="truncate max-w-[130px]">${escapeHtml(track.artist)}</span>`}
                                 </div>
                             </div>
                         </div>
-                        <span class="text-[11px] font-vt text-muted pr-1 shrink-0">${track.type === 'local' && !track.duration ? 'MP3' : formatTime(track.duration)}</span>
+                        <span class="text-[11px] font-vt text-muted pr-1 shrink-0">${!track.duration ? 'MP3' : formatTime(track.duration)}</span>
                     `;
 
                     row.addEventListener('click', () => {
-                        if (idx === currentTrackIndex) isPlaying ? pauseTrack() : playTrack();
-                        else loadTrack(idx, true);
+                        playFromList(tracks, track);
                     });
 
                     el.mobileTrackList.appendChild(row);
@@ -1893,7 +2124,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
                     e.preventDefault();
-                    isPlaying ? pauseTrack() : playTrack();
+                    togglePlayback();
                 }
             });
 
@@ -1904,7 +2135,7 @@
             applyCrt(safeGetStorage(STORAGE_CRT_KEY, '1') === '1');
             applyVolume();
             updateFolderBanner();
-            loadTrack(0, false);
+            renderEmptyPlayer();
             syncViewDisplay();
         });
     </script>
