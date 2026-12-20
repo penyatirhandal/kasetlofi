@@ -3,7 +3,11 @@ name: Build Debug APK
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-debug-apk:
@@ -21,10 +25,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Setup Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMGR" ]; then
+            SDKMGR="$(find "$SDK/cmdline-tools" -maxdepth 4 -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          fi
+          echo "SDK=$SDK sdkmanager=$SDKMGR"
+          test -n "$SDKMGR"
+          yes | "$SDKMGR" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Install dependencies
         run: npm ci
@@ -38,7 +51,26 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Prepare APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk kasetlofi-debug.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: kasetlofi-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: kasetlofi-debug.apk
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: KasetLofi.fm ${{ github.ref_name }} — Debug APK
+          body: |
+            APK debug untuk **KasetLofi.fm** (`com.kasetlofi.app`) yang berjalan sepenuhnya offline.
+
+            - **File:** `kasetlofi-debug.apk`
+            - **Min. Android:** 8.0 (API 26), target API 37
+            - **Tanda tangan:** debug keystore (untuk pengujian / sideload)
+            - **Build dari commit:** `${{ github.sha }}`
+
+            Semua aset (Tailwind CSS, font, ikon Phosphor) dibundel di dalam APK sehingga tidak memerlukan koneksi internet.
+          files: kasetlofi-debug.apk
