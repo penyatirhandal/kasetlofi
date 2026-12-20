@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KasetLofi.fm</string>
+    <string name="title_activity_main">KasetLofi.fm</string>
+    <string name="package_name">com.kasetlofi.app</string>
+    <string name="custom_url_scheme">com.kasetlofi.app</string>
+</resources>

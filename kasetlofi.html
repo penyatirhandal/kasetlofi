@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="amber">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KasetLofi.fm — Pemutar MP3 Retro Lofi</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: VT323 & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* =========================================================
+           1. THEME VARIABLES (4 Palet Warna Retro Lofi)
+           ========================================================= */
+        :root,
+        [data-theme="amber"] {
+            --bg-main: #181412;
+            --bg-panel: #241e1a;
+            --bg-panel-alt: #1d1815;
+            --border-color: #3d332c;
+            --text-main: #e8dcc4;
+            --text-muted: #9a8878;
+            --accent: #e6a95c;
+            --accent-glow: rgba(230, 169, 92, 0.32);
+            --lcd-bg: #1c2419;
+            --lcd-text: #a6d189;
+            --dock-bg: rgba(24, 20, 18, 0.78);
+            --danger: #d46a4e;
+        }
+
+        [data-theme="matcha"] {
+            --bg-main: #141b16;
+            --bg-panel: #1f2a22;
+            --bg-panel-alt: #19221b;
+            --border-color: #344739;
+            --text-main: #eae6d5;
+            --text-muted: #8fa392;
+            --accent: #9cc487;
+            --accent-glow: rgba(156, 196, 135, 0.32);
+            --lcd-bg: #152118;
+            --lcd-text: #c2e8ab;
+            --dock-bg: rgba(20, 27, 22, 0.78);
+            --danger: #d47a5e;
+        }
+
+        [data-theme="midnight"] {
+            --bg-main: #10121e;
+            --bg-panel: #1b1e30;
+            --bg-panel-alt: #151827;
+            --border-color: #303657;
+            --text-main: #e4e7f7;
+            --text-muted: #858eb3;
+            --accent: #a899f0;
+            --accent-glow: rgba(168, 153, 240, 0.34);
+            --lcd-bg: #11172a;
+            --lcd-text: #8ad8da;
+            --dock-bg: rgba(16, 18, 30, 0.80);
+            --danger: #e06c88;
+        }
+
+        [data-theme="sunset"] {
+            --bg-main: #1b1015;
+            --bg-panel: #2a1820;
+            --bg-panel-alt: #21131a;
+            --border-color: #4c2d3b;
+            --text-main: #f4e3d7;
+            --text-muted: #ad8995;
+            --accent: #f08e6e;
+            --accent-glow: rgba(240, 142, 110, 0.34);
+            --lcd-bg: #221219;
+            --lcd-text: #f7c07c;
+            --dock-bg: rgba(27, 16, 21, 0.80);
+            --danger: #e86868;
+        }
+
+        /* =========================================================
+           2. BASE & RESET
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Space Mono', monospace;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        body {
+            background-image:
+                radial-gradient(circle at 12% 20%, var(--accent-glow) 0%, transparent 42%),
+                radial-gradient(circle at 88% 80%, var(--accent-glow) 0%, transparent 45%);
+            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Theme Helper Classes */
+        .app-shell {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .panel-alt {
+            background-color: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+        }
+
+        .text-accent { color: var(--accent); }
+        .text-muted { color: var(--text-muted); }
+        .text-main { color: var(--text-main); }
+        .border-theme { border-color: var(--border-color); }
+
+        /* =========================================================
+           3. CRT SCANLINE OVERLAY
+           ========================================================= */
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0px,
+                rgba(255, 255, 255, 0) 2px,
+                rgba(0, 0, 0, 0.14) 3px,
+                rgba(0, 0, 0, 0.14) 4px
+            );
+            opacity: 0.45;
+            transition: opacity 0.25s ease;
+        }
+
+        .crt-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* =========================================================
+           4. CASSETTE DECK & ANIMATIONS
+           ========================================================= */
+        .cassette-shell {
+            background: linear-gradient(180deg, #3f332b 0%, #2a211b 100%);
+            border: 2px solid #5c4a3e;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        @keyframes spinReel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .reel {
+            animation: spinReel 3.2s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .playing .reel {
+            animation-play-state: running;
+        }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 22%; }
+            50% { height: 92%; }
+        }
+
+        .viz-bar {
+            height: 22%;
+            border-radius: 3px 3px 0 0;
+            background-color: var(--accent);
+            transition: height 0.2s ease;
+        }
+
+        .playing .viz-bar {
+            animation: eqBounce 0.9s ease-in-out infinite;
+        }
+
+        .playing .viz-bar:nth-child(2) { animation-duration: 0.72s; animation-delay: 0.1s; }
+        .playing .viz-bar:nth-child(3) { animation-duration: 1.05s; animation-delay: 0.2s; }
+        .playing .viz-bar:nth-child(4) { animation-duration: 0.65s; animation-delay: 0.05s; }
+        .playing .viz-bar:nth-child(5) { animation-duration: 0.95s; animation-delay: 0.15s; }
+        .playing .viz-bar:nth-child(6) { animation-duration: 0.8s; animation-delay: 0.25s; }
+        .playing .viz-bar:nth-child(7) { animation-duration: 1.1s; animation-delay: 0.08s; }
+
+        .dropzone-active {
+            border-color: var(--accent) !important;
+            background-color: var(--accent-glow) !important;
+        }
+
+        /* =========================================================
+           5. LCD DISPLAY
+           ========================================================= */
+        .lcd-screen {
+            background-color: var(--lcd-bg);
+            color: var(--lcd-text);
+            border: 2px solid var(--border-color);
+            box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* =========================================================
+           6. BUTTONS & RANGE SLIDERS
+           ========================================================= */
+        .btn-retro {
+            background-color: var(--bg-panel-alt);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .btn-retro:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-retro:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-retro.is-active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background-color: var(--accent-glow);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--bg-main);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-glow);
+            transition: transform 0.1s ease, filter 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-main);
+            box-shadow: 0 0 8px var(--accent-glow);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-main);
+            box-shadow: 0 0 8px var(--accent-glow);
+            cursor: pointer;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 999px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* =========================================================
+           7. FLOATING MODERN DOCK
+           ========================================================= */
+        .modern-dock {
+            background-color: var(--dock-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 14px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .dock-item {
+            color: var(--text-main);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .dock-item:hover {
+            transform: translateY(-3px) scale(1.05);
+            color: var(--accent);
+        }
+
+        .dock-item.active {
+            background-color: var(--accent);
+            color: var(--bg-main);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+        .dock-item.active:hover {
+            color: var(--bg-main);
+        }
+
+        /* Desktop Sidebar Tabs (Hidden on mobile where Dock rules) */
+        .side-tab.active {
+            background-color: var(--accent);
+            color: var(--bg-main);
+        }
+
+        /* Toast */
+        .toast-box {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--accent);
+            color: var(--text-main);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start lg:justify-center p-3 sm:p-5 lg:p-6 select-none">
+
+    <!-- CRT Scanline Overlay -->
+    <div id="crtOverlay" class="crt-overlay" aria-hidden="true"></div>
+
+    <!-- Custom Toast Notification (No alert()) -->
+    <div id="toast" class="toast-box fixed top-4 right-4 z-[100] hidden items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm max-w-[90vw]">
+        <i class="ph ph-info text-accent text-lg shrink-0"></i>
+        <span id="toastMessage" class="leading-snug">Notifikasi</span>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="folderUpload" webkitdirectory directory multiple class="hidden">
+    <input type="file" id="mp3Upload" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,.webm,audio/*" multiple class="hidden">
+
+    <!-- Hidden HTML5 Audio Player -->
+    <audio id="audioPlayer" preload="metadata"></audio>
+
+    <!-- Main App Shell -->
+    <main class="app-shell w-full max-w-5xl rounded-2xl overflow-hidden relative z-10">
+
+        <!-- Header Bar -->
+        <header class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-theme" style="background-color: var(--bg-panel-alt);">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--danger);"></span>
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></span>
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--lcd-text);"></span>
+                </div>
+                <h1 class="font-vt text-2xl sm:text-3xl tracking-wider text-accent leading-none truncate">
+                    KasetLofi<span class="text-main">.fm</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="activeViewBadge" class="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full border border-theme text-muted">
+                    Pemutar
+                </span>
+            </div>
+        </header>
+
+        <!-- Responsive Layout: 1 column mobile, 2 columns desktop (lg+) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- =====================================================
+                 LEFT COLUMN: PEMUTAR (Cassette Deck & Playback)
+                 Always visible on lg+, toggled by dock on mobile
+                 ===================================================== -->
+            <section id="viewPlayer" class="lg:col-span-6 p-4 sm:p-6 flex flex-col justify-between gap-5 lg:border-r border-theme">
+                
+                <!-- Drop Zone & Cassette Visual -->
+                <div id="dropZone" class="w-full border-2 border-dashed border-theme rounded-2xl p-4 sm:p-5 transition-colors" style="background-color: rgba(0,0,0,0.16);">
+                    <p class="text-[10px] text-center text-muted uppercase tracking-widest mb-3">
+                        Tarik &amp; lepas file audio atau folder musik di sini
+                    </p>
+
+                    <div id="cassetteDeck" class="cassette-shell relative mx-auto max-w-sm rounded-xl p-3 sm:p-4">
+                        <!-- Screws -->
+                        <span class="absolute top-2 left-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
+                        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
+                        <span class="absolute bottom-2 left-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
+                        <span class="absolute bottom-2 right-2 w-2 h-2 rounded-full bg-[#191411] border border-[#4e3f35]"></span>
+
+                        <!-- Cassette Label -->
+                        <div class="bg-[#e8dcc4] text-[#241e1a] rounded-lg p-3 shadow-inner border border-[#bfb097]">
+                            <div class="flex items-center justify-between border-b-2 border-[#b85d43] pb-1 mb-2.5">
+                                <span class="text-[10px] font-bold tracking-widest text-[#b85d43]">SIDE A • HI-FI</span>
+                                <span id="tapeTypeBadge" class="text-[10px] font-bold bg-[#241e1a] text-[#e6a95c] px-1.5 py-0.5 rounded">SYNTH</span>
+                            </div>
+
+                            <!-- Reels Window -->
+                            <div class="bg-[#181412] rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3 border-2 border-[#332a24]">
+                                <div class="reel w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#e8dcc4] border-4 border-[#3a3029] flex items-center justify-center relative shrink-0">
+                                    <div class="w-3.5 h-3.5 rounded-full bg-[#181412]"></div>
+                                    <div class="absolute w-1 h-full bg-[#181412]/30"></div>
+                                    <div class="absolute h-1 w-full bg-[#181412]/30"></div>
+                                </div>
+
+                                <div class="flex-1 flex flex-col items-center justify-center gap-1 h-11">
+                                    <div class="flex items-end justify-center gap-1 h-7 w-full">
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                        <span class="viz-bar w-1.5"></span>
+                                    </div>
+                                    <span class="text-[9px] font-vt tracking-widest text-[#8c7a6b]">90 MIN</span>
+                                </div>
+
+                                <div class="reel w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[#e8dcc4] border-4 border-[#3a3029] flex items-center justify-center relative shrink-0">
+                                    <div class="w-3.5 h-3.5 rounded-full bg-[#181412]"></div>
+                                    <div class="absolute w-1 h-full bg-[#181412]/30"></div>
+                                    <div class="absolute h-1 w-full bg-[#181412]/30"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-2 flex items-center justify-between text-[10px] font-bold text-[#5c4c40]">
+                                <span id="cassetteArtist" class="truncate max-w-[160px]">KasetLofi Studio</span>
+                                <span>CHROME / 70µs</span>
+                            </div>
+                        </div>
+                        <div class="w-3/5 h-2.5 mx-auto mt-2.5 bg-[#181412] rounded-t border-t border-x border-[#4e3f35]"></div>
+                    </div>
+                </div>
+
+                <!-- LCD Screen -->
+                <div class="lcd-screen rounded-xl p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between text-xs font-vt tracking-wider opacity-85 mb-1">
+                        <span id="lcdStatus">● SIAP PUTAR</span>
+                        <span id="lcdMode">STEREO • NORMAL</span>
+                    </div>
+                    <h2 id="trackTitle" class="font-vt text-2xl sm:text-3xl tracking-wide truncate">
+                        Hujan Sore di Jakarta
+                    </h2>
+                    <div class="flex items-center justify-between gap-2 mt-1 text-xs opacity-90">
+                        <span id="trackArtist" class="truncate">Lofi Beat Bawaan</span>
+                        <span class="font-vt text-lg shrink-0">
+                            <span id="currentTime">00:00</span> / <span id="durationTime">03:00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Seek Bar -->
+                <div class="space-y-1">
+                    <input type="range" id="seekBar" min="0" max="100" value="0" aria-label="Posisi lagu">
+                </div>
+
+                <!-- Transport Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button id="shuffleBtn" type="button" title="Acak" class="btn-retro w-10 h-10 rounded-xl flex items-center justify-center text-muted">
+                            <i class="ph ph-shuffle text-lg"></i>
+                        </button>
+                        <button id="repeatBtn" type="button" title="Ulangi" class="btn-retro w-10 h-10 rounded-xl flex items-center justify-center text-muted">
+                            <i class="ph ph-repeat text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <button id="prevBtn" type="button" title="Sebelumnya" class="btn-retro w-11 h-11 rounded-xl flex items-center justify-center">
+                            <i class="ph-fill ph-skip-back text-xl"></i>
+                        </button>
+                        <button id="playPauseBtn" type="button" title="Putar / Jeda" class="btn-primary w-14 h-14 rounded-2xl flex items-center justify-center">
+                            <i id="playPauseIcon" class="ph-fill ph-play text-3xl ml-0.5"></i>
+                        </button>
+                        <button id="nextBtn" type="button" title="Berikutnya" class="btn-retro w-11 h-11 rounded-xl flex items-center justify-center">
+                            <i class="ph-fill ph-skip-forward text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button id="muteBtn" type="button" title="Bisukan" class="btn-retro w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
+                            <i id="volumeIcon" class="ph ph-speaker-high text-lg"></i>
+                        </button>
+                        <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.7" class="flex-1 sm:w-24" aria-label="Volume utama">
+                    </div>
+                </div>
+
+                <!-- Mobile-only: Musik Lainnya / Antrean directly below controls -->
+                <div id="mobileQueueSection" class="lg:hidden mt-2 pt-4 border-t border-theme flex flex-col gap-2.5 pb-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                            <i class="ph ph-queue text-base"></i> Musik Lainnya / Antrean
+                        </h3>
+                        <span id="mobileQueueCount" class="text-[10px] text-muted px-2 py-0.5 rounded-full border border-theme">3 lagu</span>
+                    </div>
+                    <div id="mobileTrackList" class="flex flex-col gap-2"></div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 RIGHT COLUMN: SIDE PANEL (Playlist, Ambient, Pengaturan)
+                 ===================================================== -->
+            <div class="lg:col-span-6 flex flex-col min-h-[420px] lg:max-h-[600px]">
+                
+                <!-- VIEW: PLAYLIST -->
+                <section id="viewPlaylist" class="hidden lg:flex flex-col gap-3.5 p-4 sm:p-5 flex-1 overflow-y-auto custom-scroll">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                            <i class="ph ph-playlist text-base"></i> Daftar Putar
+                        </h3>
+                        <button id="newPlaylistBtn" type="button" class="btn-primary px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1">
+                            <i class="ph ph-plus-circle text-sm"></i> Playlist Baru
+                        </button>
+                    </div>
+
+                    <!-- Playlist Tabs -->
+                    <div id="playlistTabs" class="flex items-center gap-1.5 flex-wrap"></div>
+
+                    <!-- Inline Create / Rename Form -->
+                    <div id="playlistForm" class="hidden panel-alt rounded-xl p-3 flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input type="text" id="playlistNameInput" placeholder="Nama playlist (cth: Belajar Malam)" class="flex-1 rounded-lg px-3 py-2 text-xs text-main border border-theme outline-none focus:border-[var(--accent)]" style="background-color: var(--bg-main);">
+                        <div class="flex items-center gap-2">
+                            <button id="savePlaylistBtn" type="button" class="btn-primary px-3 py-2 rounded-lg text-xs font-bold">Simpan</button>
+                            <button id="cancelPlaylistBtn" type="button" class="btn-retro px-3 py-2 rounded-lg text-xs">Batal</button>
+                        </div>
+                    </div>
+
+                    <!-- Active Custom Playlist Actions -->
+                    <div id="activePlaylistActions" class="hidden panel-alt rounded-xl px-3 py-2 items-center justify-between gap-2 text-xs">
+                        <span id="activePlaylistLabel" class="font-bold text-accent truncate">Playlist</span>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <button id="renamePlaylistBtn" type="button" class="text-main hover:text-[var(--accent)] flex items-center gap-1">
+                                <i class="ph ph-pencil-simple"></i> Ubah
+                            </button>
+                            <button id="deletePlaylistBtn" type="button" class="hover:underline flex items-center gap-1" style="color: var(--danger);">
+                                <i class="ph ph-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
+                        <input type="text" id="searchInput" placeholder="Cari judul lagu atau nama folder..." class="w-full rounded-xl pl-9 pr-3 py-2 text-xs text-main border border-theme outline-none focus:border-[var(--accent)]" style="background-color: var(--bg-main);">
+                    </div>
+
+                    <!-- Detected Folder Summary Banner -->
+                    <div id="folderBanner" class="hidden panel-alt rounded-xl px-3 py-2 items-center justify-between gap-2 text-xs" style="border-color: var(--accent);">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="ph-fill ph-folder text-accent text-base shrink-0"></i>
+                            <span id="folderBannerText" class="truncate text-main">Folder terdeteksi</span>
+                        </div>
+                        <button id="bannerClearBtn" type="button" class="text-[10px] hover:underline shrink-0 font-bold" style="color: var(--danger);">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <!-- Track List -->
+                    <div id="trackList" class="flex flex-col gap-2"></div>
+                </section>
+
+                <!-- VIEW: AMBIENT -->
+                <section id="viewAmbient" class="hidden flex-col gap-4 p-4 sm:p-5 flex-1 overflow-y-auto custom-scroll">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                            <i class="ph ph-sliders text-base"></i> Mixer Suara Ambient
+                        </h3>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Padukan suara latar belakang lofi (Web Audio API real-time) agar suasana belajar atau bersantai semakin nyaman.
+                    </p>
+
+                    <div class="panel-alt rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <label for="rainSlider" class="flex items-center gap-2">
+                                <i class="ph ph-cloud-rain text-accent text-lg"></i> Rintik Hujan
+                            </label>
+                            <span id="rainVal" class="font-vt text-lg text-accent">0%</span>
+                        </div>
+                        <input type="range" id="rainSlider" min="0" max="1" step="0.01" value="0">
+                    </div>
+
+                    <div class="panel-alt rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <label for="vinylSlider" class="flex items-center gap-2">
+                                <i class="ph ph-disc text-accent text-lg"></i> Kresek Piringan Hitam
+                            </label>
+                            <span id="vinylVal" class="font-vt text-lg text-accent">0%</span>
+                        </div>
+                        <input type="range" id="vinylSlider" min="0" max="1" step="0.01" value="0">
+                    </div>
+
+                    <div class="panel-alt rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <label for="cafeSlider" class="flex items-center gap-2">
+                                <i class="ph ph-coffee text-accent text-lg"></i> Hangat Kafe Malam
+                            </label>
+                            <span id="cafeVal" class="font-vt text-lg text-accent">0%</span>
+                        </div>
+                        <input type="range" id="cafeSlider" min="0" max="1" step="0.01" value="0">
+                    </div>
+
+                    <button id="resetAmbientBtn" type="button" class="btn-retro w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Matikan Semua Suara Ambient
+                    </button>
+                </section>
+
+                <!-- VIEW: PENGATURAN -->
+                <section id="viewSettings" class="hidden flex-col gap-4 p-4 sm:p-5 flex-1 overflow-y-auto custom-scroll">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                        <i class="ph ph-gear text-base"></i> Pengaturan
+                    </h3>
+
+                    <!-- 1. Folder Musik -->
+                    <div class="panel-alt rounded-xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 text-sm font-bold">
+                            <i class="ph-fill ph-folder-open text-accent text-lg"></i> Folder Musik
+                        </div>
+                        <p class="text-[11px] text-muted leading-relaxed">
+                            Pindai folder beserta subfolder secara rekursif untuk format .mp3, .wav, .ogg, .m4a, .flac, .aac, dan .webm.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="scanFolderBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                                <i class="ph ph-folder-plus text-base"></i> Pilih Folder Musik
+                            </button>
+                            <button id="settingsClearBtn" type="button" class="btn-retro px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" style="color: var(--danger);">
+                                <i class="ph ph-trash text-base"></i> Bersihkan Folder
+                            </button>
+                        </div>
+                        <div id="settingsFolderStatus" class="text-[11px] text-muted px-3 py-2 rounded-lg border border-theme" style="background-color: var(--bg-main);">
+                            Belum ada folder lokal yang dimuat.
+                        </div>
+                    </div>
+
+                    <!-- 2. Tambah File Audio -->
+                    <div class="panel-alt rounded-xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 text-sm font-bold">
+                            <i class="ph-fill ph-file-audio text-accent text-lg"></i> Tambah File MP3/Audio
+                        </div>
+                        <label for="mp3Upload" class="btn-retro inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                            <i class="ph ph-upload-simple text-accent text-base"></i> Pilih File Audio
+                        </label>
+                    </div>
+
+                    <!-- 3. Palet Warna -->
+                    <div class="panel-alt rounded-xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 text-sm font-bold">
+                            <i class="ph-fill ph-palette text-accent text-lg"></i> Palet Warna
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" data-theme-btn="amber" class="btn-retro p-2.5 rounded-xl flex items-center justify-between text-left">
+                                <div>
+                                    <div class="text-xs font-bold">Amber Hangat</div>
+                                    <div class="text-[10px] text-muted">Cokelat &amp; amber</div>
+                                </div>
+                                <div class="flex gap-1 shrink-0">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#241e1a] border border-white/20"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#e6a95c]"></span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-theme-btn="matcha" class="btn-retro p-2.5 rounded-xl flex items-center justify-between text-left">
+                                <div>
+                                    <div class="text-xs font-bold">Matcha Retro</div>
+                                    <div class="text-[10px] text-muted">Sage &amp; krem</div>
+                                </div>
+                                <div class="flex gap-1 shrink-0">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1f2a22] border border-white/20"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#9cc487]"></span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-theme-btn="midnight" class="btn-retro p-2.5 rounded-xl flex items-center justify-between text-left">
+                                <div>
+                                    <div class="text-xs font-bold">Midnight Tokyo</div>
+                                    <div class="text-[10px] text-muted">Navy &amp; lavender</div>
+                                </div>
+                                <div class="flex gap-1 shrink-0">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1b1e30] border border-white/20"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#a899f0]"></span>
+                                </div>
+                            </button>
+
+                            <button type="button" data-theme-btn="sunset" class="btn-retro p-2.5 rounded-xl flex items-center justify-between text-left">
+                                <div>
+                                    <div class="text-xs font-bold">Sunset Cassette</div>
+                                    <div class="text-[10px] text-muted">Marun &amp; koral</div>
+                                </div>
+                                <div class="flex gap-1 shrink-0">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#2a1820] border border-white/20"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#f08e6e]"></span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Efek CRT Scanline -->
+                    <div class="panel-alt rounded-xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-television text-accent text-xl"></i>
+                            <div>
+                                <div class="text-xs font-bold">Scanline CRT</div>
+                                <div class="text-[10px] text-muted">Garis retro tipis di layar</div>
+                            </div>
+                        </div>
+                        <button id="toggleCrtBtn" type="button" class="btn-retro px-3.5 py-1.5 rounded-xl text-xs font-bold text-accent">
+                            Aktif
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Modern Dock -->
+    <nav aria-label="Navigasi Utama" class="modern-dock fixed left-1/2 -translate-x-1/2 z-50 rounded-2xl px-2 py-2 flex items-center gap-1 sm:gap-1.5">
+        <button type="button" data-view="player" class="dock-item active px-3 sm:px-4 py-2 rounded-xl flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold cursor-pointer">
+            <i class="ph-fill ph-cassette-tape text-lg sm:text-base"></i>
+            <span>Pemutar</span>
+        </button>
+        <button type="button" data-view="playlist" class="dock-item px-3 sm:px-4 py-2 rounded-xl flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold cursor-pointer">
+            <i class="ph ph-playlist text-lg sm:text-base"></i>
+            <span>Playlist</span>
+        </button>
+        <button type="button" data-view="ambient" class="dock-item px-3 sm:px-4 py-2 rounded-xl flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold cursor-pointer">
+            <i class="ph ph-sliders text-lg sm:text-base"></i>
+            <span>Ambient</span>
+        </button>
+        <button type="button" data-view="settings" class="dock-item px-3 sm:px-4 py-2 rounded-xl flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-bold cursor-pointer">
+            <i class="ph ph-gear text-lg sm:text-base"></i>
+            <span>Pengaturan</span>
+        </button>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            // =========================================================
+            // 1. CONSTANTS & SAFE STORAGE HELPERS
+            // =========================================================
+            const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac', '.webm'];
+            const STORAGE_THEME_KEY = 'kasetlofi_theme_v2';
+            const STORAGE_PLAYLISTS_KEY = 'kasetlofi_playlists_v2';
+            const STORAGE_CRT_KEY = 'kasetlofi_crt_v2';
+
+            function safeGetStorage(key, fallback) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function safeSetStorage(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch {
+                    // Ignore storage quota or privacy-mode errors
+                }
+            }
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            // =========================================================
+            // 2. DOM REFERENCES
+            // =========================================================
+            const el = {
+                crtOverlay: byId('crtOverlay'),
+                toggleCrtBtn: byId('toggleCrtBtn'),
+                toast: byId('toast'),
+                toastMessage: byId('toastMessage'),
+                audioPlayer: byId('audioPlayer'),
+                folderUpload: byId('folderUpload'),
+                mp3Upload: byId('mp3Upload'),
+                activeViewBadge: byId('activeViewBadge'),
+
+                viewPlayer: byId('viewPlayer'),
+                viewPlaylist: byId('viewPlaylist'),
+                viewAmbient: byId('viewAmbient'),
+                viewSettings: byId('viewSettings'),
+
+                dropZone: byId('dropZone'),
+                cassetteDeck: byId('cassetteDeck'),
+                tapeTypeBadge: byId('tapeTypeBadge'),
+                cassetteArtist: byId('cassetteArtist'),
+                lcdStatus: byId('lcdStatus'),
+                lcdMode: byId('lcdMode'),
+                trackTitle: byId('trackTitle'),
+                trackArtist: byId('trackArtist'),
+                currentTime: byId('currentTime'),
+                durationTime: byId('durationTime'),
+                seekBar: byId('seekBar'),
+
+                shuffleBtn: byId('shuffleBtn'),
+                repeatBtn: byId('repeatBtn'),
+                prevBtn: byId('prevBtn'),
+                playPauseBtn: byId('playPauseBtn'),
+                playPauseIcon: byId('playPauseIcon'),
+                nextBtn: byId('nextBtn'),
+                muteBtn: byId('muteBtn'),
+                volumeIcon: byId('volumeIcon'),
+                volumeBar: byId('volumeBar'),
+
+                playlistTabs: byId('playlistTabs'),
+                newPlaylistBtn: byId('newPlaylistBtn'),
+                playlistForm: byId('playlistForm'),
+                playlistNameInput: byId('playlistNameInput'),
+                savePlaylistBtn: byId('savePlaylistBtn'),
+                cancelPlaylistBtn: byId('cancelPlaylistBtn'),
+                activePlaylistActions: byId('activePlaylistActions'),
+                activePlaylistLabel: byId('activePlaylistLabel'),
+                renamePlaylistBtn: byId('renamePlaylistBtn'),
+                deletePlaylistBtn: byId('deletePlaylistBtn'),
+                searchInput: byId('searchInput'),
+                folderBanner: byId('folderBanner'),
+                folderBannerText: byId('folderBannerText'),
+                bannerClearBtn: byId('bannerClearBtn'),
+                trackList: byId('trackList'),
+                mobileTrackList: byId('mobileTrackList'),
+                mobileQueueCount: byId('mobileQueueCount'),
+
+                rainSlider: byId('rainSlider'),
+                vinylSlider: byId('vinylSlider'),
+                cafeSlider: byId('cafeSlider'),
+                rainVal: byId('rainVal'),
+                vinylVal: byId('vinylVal'),
+                cafeVal: byId('cafeVal'),
+                resetAmbientBtn: byId('resetAmbientBtn'),
+
+                scanFolderBtn: byId('scanFolderBtn'),
+                settingsClearBtn: byId('settingsClearBtn'),
+                settingsFolderStatus: byId('settingsFolderStatus')
+            };
+
+            const dockButtons = document.querySelectorAll('.dock-item');
+            const themeButtons = document.querySelectorAll('[data-theme-btn]');
+
+            // =========================================================
+            // 3. STATE
+            // =========================================================
+            const BUILTIN_TRACKS = [
+                {
+                    id: 'synth-1',
+                    title: 'Hujan Sore di Jakarta',
+                    artist: 'Lofi Beat Bawaan',
+                    type: 'synth',
+                    duration: 180,
+                    bpm: 72,
+                    chords: [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 349.23]]
+                },
+                {
+                    id: 'synth-2',
+                    title: 'Kopi Tubruk Tengah Malam',
+                    artist: 'Lofi Beat Bawaan',
+                    type: 'synth',
+                    duration: 195,
+                    bpm: 68,
+                    chords: [[293.66, 349.23, 440.00, 523.25], [196.00, 246.94, 293.66, 349.23], [261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00]]
+                },
+                {
+                    id: 'synth-3',
+                    title: 'Lampu Kota & Kaset Lama',
+                    artist: 'Lofi Beat Bawaan',
+                    type: 'synth',
+                    duration: 210,
+                    bpm: 76,
+                    chords: [[220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [261.63, 329.63, 392.00, 493.88], [164.81, 196.00, 246.94, 293.66]]
+                }
+            ];
+
+            let tracks = [...BUILTIN_TRACKS];
+            let currentTrackIndex = 0;
+            let isPlaying = false;
+            let isShuffle = false;
+            let repeatMode = 'all'; // 'all' | 'one' | 'off'
+            let currentView = 'player';
+            let searchQuery = '';
+            let activePlaylistId = 'all';
+            let editingPlaylistId = null;
+            let masterVolume = 0.7;
+            let isMuted = false;
+            let activeFolderName = '';
+            let toastTimer = null;
+
+            let customPlaylists = [];
+            try {
+                const parsed = JSON.parse(safeGetStorage(STORAGE_PLAYLISTS_KEY, '[]'));
+                if (Array.isArray(parsed)) customPlaylists = parsed;
+            } catch {
+                customPlaylists = [];
+            }
+
+            // Web Audio API State
+            let audioCtx = null;
+            let synthMasterGain = null;
+            let synthTimer = null;
+            let synthStep = 0;
+            let synthElapsed = 0;
+            let synthProgressTimer = null;
+            const ambientNodes = { rain: null, vinyl: null, cafe: null };
+
+            // =========================================================
+            // 4. UTILITIES
+            // =========================================================
+            function showToast(msg) {
+                if (!el.toast || !el.toastMessage) return;
+                el.toastMessage.textContent = msg;
+                el.toast.classList.remove('hidden');
+                el.toast.classList.add('flex');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.toast.classList.add('hidden');
+                    el.toast.classList.remove('flex');
+                }, 3200);
+            }
+
+            function formatTime(sec) {
+                const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+                const m = Math.floor(s / 60);
+                const r = s % 60;
+                return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+            }
+
+            function isAudioFile(name) {
+                if (!name) return false;
+                const lower = name.toLowerCase();
+                return AUDIO_EXTENSIONS.some((ext) => lower.endsWith(ext));
+            }
+
+            function cleanTitle(filename) {
+                return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Lagu Tanpa Judul';
+            }
+
+            function isDesktop() {
+                return window.matchMedia('(min-width: 1024px)').matches;
+            }
+
+            function ensureAudioContext() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) {
+                        showToast('Browser ini tidak mendukung Web Audio API.');
+                        return null;
+                    }
+                    audioCtx = new AudioContextClass();
+                    synthMasterGain = audioCtx.createGain();
+                    synthMasterGain.gain.value = isMuted ? 0 : masterVolume * 0.45;
+                    synthMasterGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            // =========================================================
+            // 5. NAVIGATION & VIEW SYNC (Desktop + Mobile)
+            // =========================================================
+            const VIEW_LABELS = {
+                player: 'Pemutar',
+                playlist: 'Playlist',
+                ambient: 'Ambient',
+                settings: 'Pengaturan'
+            };
+
+            function syncViewDisplay() {
+                const desktop = isDesktop();
+                const views = {
+                    player: el.viewPlayer,
+                    playlist: el.viewPlaylist,
+                    ambient: el.viewAmbient,
+                    settings: el.viewSettings
+                };
+
+                Object.entries(views).forEach(([key, node]) => {
+                    if (!node) return;
+                    if (desktop) {
+                        // On desktop: player is always visible on left; right shows selected panel (playlist by default if 'player' selected)
+                        const rightView = currentView === 'player' ? 'playlist' : currentView;
+                        if (key === 'player' || key === rightView) {
+                            node.classList.remove('hidden');
+                            node.classList.add('flex');
+                        } else {
+                            node.classList.add('hidden');
+                            node.classList.remove('flex');
+                        }
+                    } else {
+                        if (key === currentView) {
+                            node.classList.remove('hidden');
+                            node.classList.add('flex');
+                        } else {
+                            node.classList.add('hidden');
+                            node.classList.remove('flex');
+                        }
+                    }
+                });
+
+                dockButtons.forEach((btn) => {
+                    const isActive = btn.dataset.view === currentView;
+                    btn.classList.toggle('active', isActive);
+                });
+
+                if (el.activeViewBadge) {
+                    el.activeViewBadge.textContent = VIEW_LABELS[currentView] || 'Pemutar';
+                }
+            }
+
+            function switchView(viewName) {
+                currentView = viewName;
+                syncViewDisplay();
+            }
+
+            dockButtons.forEach((btn) => {
+                btn.addEventListener('click', () => switchView(btn.dataset.view));
+            });
+
+            window.addEventListener('resize', syncViewDisplay);
+
+            // =========================================================
+            // 6. THEME & CRT SETTINGS
+            // =========================================================
+            function applyTheme(themeName) {
+                const valid = ['amber', 'matcha', 'midnight', 'sunset'].includes(themeName) ? themeName : 'amber';
+                document.documentElement.setAttribute('data-theme', valid);
+                safeSetStorage(STORAGE_THEME_KEY, valid);
+                themeButtons.forEach((btn) => {
+                    btn.classList.toggle('is-active', btn.dataset.themeBtn === valid);
+                });
+            }
+
+            themeButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const t = btn.dataset.themeBtn;
+                    applyTheme(t);
+                    const label = btn.querySelector('.text-xs')?.textContent || t;
+                    showToast(`Palet warna diubah ke ${label}.`);
+                });
+            });
+
+            function applyCrt(enabled) {
+                if (el.crtOverlay) el.crtOverlay.classList.toggle('hidden', !enabled);
+                if (el.toggleCrtBtn) el.toggleCrtBtn.textContent = enabled ? 'Aktif' : 'Nonaktif';
+                safeSetStorage(STORAGE_CRT_KEY, enabled ? '1' : '0');
+            }
+
+            if (el.toggleCrtBtn) {
+                el.toggleCrtBtn.addEventListener('click', () => {
+                    const currentlyHidden = el.crtOverlay?.classList.contains('hidden');
+                    applyCrt(currentlyHidden);
+                });
+            }
+
+            // =========================================================
+            // 7. WEB AUDIO SYNTH ENGINE (3 Built-in Lofi Beats)
+            // =========================================================
+            function stopSynthEngine() {
+                if (synthTimer) {
+                    clearInterval(synthTimer);
+                    synthTimer = null;
+                }
+                if (synthProgressTimer) {
+                    clearInterval(synthProgressTimer);
+                    synthProgressTimer = null;
+                }
+            }
+
+            function playSoftChord(freqs, ctx, dest) {
+                const now = ctx.currentTime;
+                freqs.forEach((f) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(850, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.06, now + 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(dest);
+                    osc.start(now);
+                    osc.stop(now + 2.5);
+                });
+            }
+
+            function playKick(ctx, dest) {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(115, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(gain);
+                gain.connect(dest);
+                osc.start(now);
+                osc.stop(now + 0.24);
+            }
+
+            function playHat(ctx, dest) {
+                const bufferSize = Math.floor(ctx.sampleRate * 0.04);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 6500;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.045, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(dest);
+                noise.start();
+            }
+
+            function startSynthEngine(track) {
+                stopSynthEngine();
+                const ctx = ensureAudioContext();
+                if (!ctx || !synthMasterGain) return;
+
+                const beatMs = (60 / (track.bpm || 72)) * 1000;
+                const tick = () => {
+                    if (!isPlaying || !audioCtx) return;
+                    const stepInBar = synthStep % 8;
+                    if (stepInBar === 0) {
+                        const chordIdx = Math.floor(synthStep / 8) % track.chords.length;
+                        playSoftChord(track.chords[chordIdx], ctx, synthMasterGain);
+                        playKick(ctx, synthMasterGain);
+                    } else if (stepInBar === 4) {
+                        playKick(ctx, synthMasterGain);
+                    }
+                    if (stepInBar % 2 === 0) playHat(ctx, synthMasterGain);
+                    synthStep++;
+                };
+
+                tick();
+                synthTimer = setInterval(tick, beatMs / 2);
+                synthProgressTimer = setInterval(() => {
+                    if (!isPlaying) return;
+                    synthElapsed += 0.25;
+                    if (synthElapsed >= track.duration) {
+                        handleTrackEnded();
+                        return;
+                    }
+                    updateProgressUI(synthElapsed, track.duration);
+                }, 250);
+            }
+
+            // =========================================================
+            // 8. AMBIENT SOUND MIXER (Rain, Vinyl, Cafe)
+            // =========================================================
+            function createNoiseBuffer(ctx, type) {
+                const len = ctx.sampleRate * 3;
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                if (type === 'vinyl') {
+                    for (let i = 0; i < len; i++) {
+                        data[i] = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.7 : (Math.random() * 2 - 1) * 0.015;
+                    }
+                } else if (type === 'cafe') {
+                    let last = 0;
+                    for (let i = 0; i < len; i++) {
+                        const white = Math.random() * 2 - 1;
+                        data[i] = (last + 0.02 * white) / 1.02;
+                        last = data[i];
+                        data[i] *= 2.8;
+                    }
+                } else {
+                    // Rain (pink-ish)
+                    let b0 = 0, b1 = 0, b2 = 0;
+                    for (let i = 0; i < len; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.997 * b0 + white * 0.029;
+                        b1 = 0.985 * b1 + white * 0.032;
+                        b2 = 0.950 * b2 + white * 0.048;
+                        data[i] = (b0 + b1 + b2 + white * 0.12) * 0.5;
+                    }
+                }
+                return buf;
+            }
+
+            function setAmbientLevel(kind, level) {
+                const val = Math.max(0, Math.min(1, parseFloat(level) || 0));
+                const labelEl = kind === 'rain' ? el.rainVal : kind === 'vinyl' ? el.vinylVal : el.cafeVal;
+                if (labelEl) labelEl.textContent = `${Math.round(val * 100)}%`;
+
+                if (val === 0) {
+                    if (ambientNodes[kind]) {
+                        try { ambientNodes[kind].source.stop(); } catch {}
+                        ambientNodes[kind].source.disconnect();
+                        ambientNodes[kind].gain.disconnect();
+                        ambientNodes[kind] = null;
+                    }
+                    return;
+                }
+
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+
+                if (!ambientNodes[kind]) {
+                    const source = ctx.createBufferSource();
+                    source.buffer = createNoiseBuffer(ctx, kind);
+                    source.loop = true;
+
+                    const filter = ctx.createBiquadFilter();
+                    if (kind === 'rain') {
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 1800;
+                    } else if (kind === 'vinyl') {
+                        filter.type = 'bandpass';
+                        filter.frequency.value = 2200;
+                    } else {
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 420;
+                    }
+
+                    const gain = ctx.createGain();
+                    gain.gain.value = val * 0.25;
+
+                    source.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    source.start();
+                    ambientNodes[kind] = { source, gain };
+                } else {
+                    ambientNodes[kind].gain.gain.setTargetAtTime(val * 0.25, ctx.currentTime, 0.08);
+                }
+            }
+
+            if (el.rainSlider) el.rainSlider.addEventListener('input', (e) => setAmbientLevel('rain', e.target.value));
+            if (el.vinylSlider) el.vinylSlider.addEventListener('input', (e) => setAmbientLevel('vinyl', e.target.value));
+            if (el.cafeSlider) el.cafeSlider.addEventListener('input', (e) => setAmbientLevel('cafe', e.target.value));
+
+            if (el.resetAmbientBtn) {
+                el.resetAmbientBtn.addEventListener('click', () => {
+                    if (el.rainSlider) el.rainSlider.value = 0;
+                    if (el.vinylSlider) el.vinylSlider.value = 0;
+                    if (el.cafeSlider) el.cafeSlider.value = 0;
+                    setAmbientLevel('rain', 0);
+                    setAmbientLevel('vinyl', 0);
+                    setAmbientLevel('cafe', 0);
+                    showToast('Semua suara ambient dimatikan.');
+                });
+            }
+
+            // =========================================================
+            // 9. PLAYBACK ENGINE
+            // =========================================================
+            function updateProgressUI(current, duration) {
+                if (el.currentTime) el.currentTime.textContent = formatTime(current);
+                if (el.durationTime) el.durationTime.textContent = formatTime(duration);
+                if (el.seekBar && duration > 0) {
+                    el.seekBar.value = Math.min(100, Math.max(0, (current / duration) * 100));
+                }
+            }
+
+            function updateTransportUI() {
+                if (el.cassetteDeck) el.cassetteDeck.classList.toggle('playing', isPlaying);
+                if (el.playPauseIcon) {
+                    el.playPauseIcon.className = isPlaying ? 'ph-fill ph-pause text-3xl' : 'ph-fill ph-play text-3xl ml-0.5';
+                }
+                if (el.lcdStatus) {
+                    el.lcdStatus.textContent = isPlaying ? '▶ SEDANG DIPUTAR' : '● DIJEDA / SIAP';
+                }
+                if (el.lcdMode) {
+                    const repLabel = repeatMode === 'one' ? 'ULANG 1' : repeatMode === 'all' ? 'ULANG SEMUA' : 'NORMAL';
+                    el.lcdMode.textContent = `${isShuffle ? 'ACAK • ' : 'STEREO • '}${repLabel}`;
+                }
+                renderTrackList();
+            }
+
+            function loadTrack(index, autoPlay = false) {
+                if (tracks.length === 0) return;
+                currentTrackIndex = ((index % tracks.length) + tracks.length) % tracks.length;
+                const track = tracks[currentTrackIndex];
+
+                stopSynthEngine();
+                if (el.audioPlayer) {
+                    el.audioPlayer.pause();
+                    el.audioPlayer.currentTime = 0;
+                }
+                synthElapsed = 0;
+                synthStep = 0;
+
+                if (el.trackTitle) el.trackTitle.textContent = track.title;
+                if (el.trackArtist) el.trackArtist.textContent = track.artist;
+                if (el.cassetteArtist) el.cassetteArtist.textContent = track.artist;
+                if (el.tapeTypeBadge) el.tapeTypeBadge.textContent = track.type === 'local' ? 'LOKAL' : 'SYNTH';
+
+                if (track.type === 'local' && el.audioPlayer) {
+                    el.audioPlayer.src = track.url;
+                    el.audioPlayer.volume = isMuted ? 0 : masterVolume;
+                    updateProgressUI(0, track.duration || 0);
+                } else {
+                    if (el.audioPlayer) el.audioPlayer.removeAttribute('src');
+                    updateProgressUI(0, track.duration || 180);
+                }
+
+                if (autoPlay) {
+                    playTrack();
+                } else {
+                    isPlaying = false;
+                    updateTransportUI();
+                }
+            }
+
+            function playTrack() {
+                const track = tracks[currentTrackIndex];
+                if (!track) return;
+                isPlaying = true;
+                if (track.type === 'local' && el.audioPlayer) {
+                    stopSynthEngine();
+                    el.audioPlayer.play().catch(() => {
+                        isPlaying = false;
+                        showToast('Gagal memutar file audio. Coba pilih file lain.');
+                        updateTransportUI();
+                    });
+                } else {
+                    startSynthEngine(track);
+                }
+                updateTransportUI();
+            }
+
+            function pauseTrack() {
+                isPlaying = false;
+                stopSynthEngine();
+                if (el.audioPlayer) el.audioPlayer.pause();
+                updateTransportUI();
+            }
+
+            function handleTrackEnded() {
+                if (repeatMode === 'one') {
+                    loadTrack(currentTrackIndex, true);
+                    return;
+                }
+                if (isShuffle && tracks.length > 1) {
+                    let next;
+                    do {
+                        next = Math.floor(Math.random() * tracks.length);
+                    } while (next === currentTrackIndex);
+                    loadTrack(next, true);
+                    return;
+                }
+                if (currentTrackIndex < tracks.length - 1) {
+                    loadTrack(currentTrackIndex + 1, true);
+                } else if (repeatMode === 'all') {
+                    loadTrack(0, true);
+                } else {
+                    pauseTrack();
+                }
+            }
+
+            // Transport Listeners
+            if (el.playPauseBtn) el.playPauseBtn.addEventListener('click', () => (isPlaying ? pauseTrack() : playTrack()));
+            if (el.prevBtn) el.prevBtn.addEventListener('click', () => loadTrack(currentTrackIndex - 1, isPlaying));
+            if (el.nextBtn) {
+                el.nextBtn.addEventListener('click', () => {
+                    if (isShuffle && tracks.length > 1) {
+                        const rand = Math.floor(Math.random() * tracks.length);
+                        loadTrack(rand, isPlaying);
+                    } else {
+                        loadTrack(currentTrackIndex + 1, isPlaying);
+                    }
+                });
+            }
+
+            if (el.shuffleBtn) {
+                el.shuffleBtn.addEventListener('click', () => {
+                    isShuffle = !isShuffle;
+                    el.shuffleBtn.classList.toggle('is-active', isShuffle);
+                    updateTransportUI();
+                    showToast(isShuffle ? 'Mode acak diaktifkan.' : 'Mode acak dimatikan.');
+                });
+            }
+
+            if (el.repeatBtn) {
+                el.repeatBtn.addEventListener('click', () => {
+                    repeatMode = repeatMode === 'all' ? 'one' : repeatMode === 'one' ? 'off' : 'all';
+                    el.repeatBtn.classList.toggle('is-active', repeatMode !== 'off');
+                    el.repeatBtn.innerHTML = repeatMode === 'one'
+                        ? '<i class="ph ph-repeat-once text-lg"></i>'
+                        : '<i class="ph ph-repeat text-lg"></i>';
+                    updateTransportUI();
+                    showToast(`Mode ulang: ${repeatMode === 'one' ? '1 Lagu' : repeatMode === 'all' ? 'Semua' : 'Nonaktif'}.`);
+                });
+            }
+
+            if (el.seekBar) {
+                el.seekBar.addEventListener('input', (e) => {
+                    const pct = parseFloat(e.target.value) / 100;
+                    const track = tracks[currentTrackIndex];
+                    if (!track) return;
+                    if (track.type === 'local' && el.audioPlayer && Number.isFinite(el.audioPlayer.duration)) {
+                        el.audioPlayer.currentTime = pct * el.audioPlayer.duration;
+                    } else {
+                        synthElapsed = pct * track.duration;
+                        updateProgressUI(synthElapsed, track.duration);
+                    }
+                });
+            }
+
+            function applyVolume() {
+                const vol = isMuted ? 0 : masterVolume;
+                if (el.audioPlayer) el.audioPlayer.volume = vol;
+                if (synthMasterGain && audioCtx) {
+                    synthMasterGain.gain.setTargetAtTime(vol * 0.45, audioCtx.currentTime, 0.04);
+                }
+                if (el.volumeIcon) {
+                    el.volumeIcon.className = vol === 0
+                        ? 'ph ph-speaker-slash text-lg'
+                        : vol < 0.5
+                            ? 'ph ph-speaker-low text-lg'
+                            : 'ph ph-speaker-high text-lg';
+                }
+            }
+
+            if (el.volumeBar) {
+                el.volumeBar.addEventListener('input', (e) => {
+                    masterVolume = parseFloat(e.target.value);
+                    isMuted = masterVolume === 0;
+                    applyVolume();
+                });
+            }
+
+            if (el.muteBtn) {
+                el.muteBtn.addEventListener('click', () => {
+                    isMuted = !isMuted;
+                    applyVolume();
+                });
+            }
+
+            if (el.audioPlayer) {
+                el.audioPlayer.addEventListener('timeupdate', () => {
+                    if (tracks[currentTrackIndex]?.type === 'local') {
+                        updateProgressUI(el.audioPlayer.currentTime, el.audioPlayer.duration || 0);
+                    }
+                });
+                el.audioPlayer.addEventListener('loadedmetadata', () => {
+                    const track = tracks[currentTrackIndex];
+                    if (track && track.type === 'local') {
+                        track.duration = el.audioPlayer.duration || 0;
+                        updateProgressUI(el.audioPlayer.currentTime, track.duration);
+                    }
+                });
+                el.audioPlayer.addEventListener('ended', handleTrackEnded);
+            }
+
+            // =========================================================
+            // 10. FOLDER & FILE SCANNING (Recursive)
+            // =========================================================
+            function updateFolderBanner() {
+                const localCount = tracks.filter((t) => t.type === 'local').length;
+                if (localCount > 0) {
+                    const text = `${activeFolderName || 'File Lokal'} • ${localCount} lagu dimuat`;
+                    if (el.folderBannerText) el.folderBannerText.textContent = text;
+                    if (el.folderBanner) {
+                        el.folderBanner.classList.remove('hidden');
+                        el.folderBanner.classList.add('flex');
+                    }
+                    if (el.settingsFolderStatus) el.settingsFolderStatus.textContent = `Aktif: ${text}`;
+                } else {
+                    if (el.folderBanner) {
+                        el.folderBanner.classList.add('hidden');
+                        el.folderBanner.classList.remove('flex');
+                    }
+                    if (el.settingsFolderStatus) el.settingsFolderStatus.textContent = 'Belum ada folder lokal yang dimuat.';
+                }
+            }
+
+            function addLocalFiles(fileItems, folderLabel = '') {
+                const added = [];
+                fileItems.forEach(({ file, folder }) => {
+                    if (!isAudioFile(file.name)) return;
+                    const id = `local-${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                    const url = URL.createObjectURL(file);
+                    const track = {
+                        id,
+                        title: cleanTitle(file.name),
+                        artist: folder ? folder : 'File Lokal',
+                        folder: folder || '',
+                        type: 'local',
+                        url,
+                        duration: 0
+                    };
+                    tracks.push(track);
+                    added.push(track);
+                });
+
+                if (added.length === 0) {
+                    showToast('Tidak ditemukan file audio yang didukung.');
+                    return;
+                }
+
+                if (folderLabel) activeFolderName = folderLabel;
+                else if (!activeFolderName) activeFolderName = 'File Lokal';
+
+                updateFolderBanner();
+                renderTrackList();
+                showToast(`${added.length} lagu berhasil ditambahkan!`);
+
+                if (tracks.length === BUILTIN_TRACKS.length + added.length) {
+                    loadTrack(BUILTIN_TRACKS.length, false);
+                }
+            }
+
+            function clearLocalTracks() {
+                const wasLocal = tracks[currentTrackIndex]?.type === 'local';
+                tracks.forEach((t) => {
+                    if (t.type === 'local' && t.url) URL.revokeObjectURL(t.url);
+                });
+                tracks = [...BUILTIN_TRACKS];
+                activeFolderName = '';
+                updateFolderBanner();
+                if (wasLocal) loadTrack(0, false);
+                else renderTrackList();
+                showToast('Semua lagu & folder lokal dibersihkan.');
+            }
+
+            async function scanDirectoryHandle(dirHandle, path = '') {
+                const found = [];
+                const folderName = path ? `${path}/${dirHandle.name}` : dirHandle.name;
+                for await (const entry of dirHandle.values()) {
+                    if (entry.kind === 'file') {
+                        const file = await entry.getFile();
+                        if (isAudioFile(file.name)) found.push({ file, folder: folderName });
+                    } else if (entry.kind === 'directory') {
+                        const sub = await scanDirectoryHandle(entry, folderName);
+                        found.push(...sub);
+                    }
+                }
+                return found;
+            }
+
+            if (el.scanFolderBtn) {
+                el.scanFolderBtn.addEventListener('click', async () => {
+                    if (typeof window.showDirectoryPicker === 'function') {
+                        try {
+                            const dirHandle = await window.showDirectoryPicker();
+                            showToast(`Memindai folder "${dirHandle.name}"...`);
+                            const files = await scanDirectoryHandle(dirHandle);
+                            addLocalFiles(files, dirHandle.name);
+                        } catch (err) {
+                            if (err && err.name === 'AbortError') return;
+                            if (el.folderUpload) el.folderUpload.click();
+                        }
+                    } else if (el.folderUpload) {
+                        el.folderUpload.click();
+                    }
+                });
+            }
+
+            if (el.folderUpload) {
+                el.folderUpload.addEventListener('change', (e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (files.length === 0) return;
+                    const firstRel = files[0].webkitRelativePath || '';
+                    const rootFolder = firstRel.split('/')[0] || 'Folder Musik';
+                    const items = files.map((file) => {
+                        const rel = file.webkitRelativePath || '';
+                        const parts = rel.split('/');
+                        parts.pop();
+                        return { file, folder: parts.join('/') || rootFolder };
+                    });
+                    addLocalFiles(items, rootFolder);
+                    e.target.value = '';
+                });
+            }
+
+            if (el.mp3Upload) {
+                el.mp3Upload.addEventListener('change', (e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (files.length === 0) return;
+                    addLocalFiles(files.map((file) => ({ file, folder: '' })));
+                    e.target.value = '';
+                });
+            }
+
+            if (el.bannerClearBtn) el.bannerClearBtn.addEventListener('click', clearLocalTracks);
+            if (el.settingsClearBtn) el.settingsClearBtn.addEventListener('click', clearLocalTracks);
+
+            // Drag & Drop (Files & Recursive Folders)
+            function readEntryRecursively(entry, path = '') {
+                return new Promise((resolve) => {
+                    if (entry.isFile) {
+                        entry.file((file) => {
+                            resolve(isAudioFile(file.name) ? [{ file, folder: path }] : []);
+                        }, () => resolve([]));
+                    } else if (entry.isDirectory) {
+                        const reader = entry.createReader();
+                        const newPath = path ? `${path}/${entry.name}` : entry.name;
+                        const allEntries = [];
+                        const readBatch = () => {
+                            reader.readEntries(async (entries) => {
+                                if (!entries.length) {
+                                    const results = await Promise.all(allEntries.map((ent) => readEntryRecursively(ent, newPath)));
+                                    resolve(results.flat());
+                                    return;
+                                }
+                                allEntries.push(...entries);
+                                readBatch();
+                            }, () => resolve([]));
+                        };
+                        readBatch();
+                    } else {
+                        resolve([]);
+                    }
+                });
+            }
+
+            if (el.dropZone) {
+                ['dragenter', 'dragover'].forEach((evt) => {
+                    el.dropZone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        el.dropZone.classList.add('dropzone-active');
+                    });
+                });
+                ['dragleave', 'drop'].forEach((evt) => {
+                    el.dropZone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        el.dropZone.classList.remove('dropzone-active');
+                    });
+                });
+                el.dropZone.addEventListener('drop', async (e) => {
+                    const dt = e.dataTransfer;
+                    if (!dt) return;
+                    if (dt.items && dt.items.length > 0 && typeof dt.items[0].webkitGetAsEntry === 'function') {
+                        const entries = Array.from(dt.items).map((item) => item.webkitGetAsEntry()).filter(Boolean);
+                        const nested = await Promise.all(entries.map((entry) => readEntryRecursively(entry)));
+                        const flat = nested.flat();
+                        const folderName = entries.find((ent) => ent.isDirectory)?.name || '';
+                        addLocalFiles(flat, folderName);
+                    } else if (dt.files && dt.files.length > 0) {
+                        addLocalFiles(Array.from(dt.files).map((file) => ({ file, folder: '' })));
+                    }
+                });
+            }
+
+            // =========================================================
+            // 11. PLAYLIST MANAGEMENT
+            // =========================================================
+            function savePlaylists() {
+                safeSetStorage(STORAGE_PLAYLISTS_KEY, JSON.stringify(customPlaylists));
+            }
+
+            function renderPlaylistTabs() {
+                if (!el.playlistTabs) return;
+                el.playlistTabs.innerHTML = '';
+
+                const allBtn = document.createElement('button');
+                allBtn.type = 'button';
+                allBtn.className = `px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${activePlaylistId === 'all' ? 'btn-primary' : 'btn-retro'}`;
+                allBtn.textContent = `Semua (${tracks.length})`;
+                allBtn.addEventListener('click', () => {
+                    activePlaylistId = 'all';
+                    renderTrackList();
+                });
+                el.playlistTabs.appendChild(allBtn);
+
+                customPlaylists.forEach((pl) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${activePlaylistId === pl.id ? 'btn-primary' : 'btn-retro'}`;
+                    btn.textContent = `${pl.name} (${pl.trackIds.length})`;
+                    btn.addEventListener('click', () => {
+                        activePlaylistId = pl.id;
+                        renderTrackList();
+                    });
+                    el.playlistTabs.appendChild(btn);
+                });
+
+                const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
+                if (el.activePlaylistActions && el.activePlaylistLabel) {
+                    if (activePl) {
+                        el.activePlaylistLabel.textContent = activePl.name;
+                        el.activePlaylistActions.classList.remove('hidden');
+                        el.activePlaylistActions.classList.add('flex');
+                    } else {
+                        el.activePlaylistActions.classList.add('hidden');
+                        el.activePlaylistActions.classList.remove('flex');
+                    }
+                }
+            }
+
+            function renderTrackList() {
+                renderPlaylistTabs();
+                if (!el.trackList) return;
+                el.trackList.innerHTML = '';
+
+                const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
+                const q = searchQuery.trim().toLowerCase();
+
+                const filtered = tracks
+                    .map((track, idx) => ({ track, idx }))
+                    .filter(({ track }) => {
+                        if (activePl && !activePl.trackIds.includes(track.id)) return false;
+                        if (!q) return true;
+                        return (
+                            track.title.toLowerCase().includes(q) ||
+                            (track.artist && track.artist.toLowerCase().includes(q)) ||
+                            (track.folder && track.folder.toLowerCase().includes(q))
+                        );
+                    });
+
+                if (filtered.length === 0) {
+                    el.trackList.innerHTML = `<div class="text-center text-xs text-muted py-6 border border-dashed border-theme rounded-xl">Tidak ada lagu di tampilan ini.</div>`;
+                    return;
+                }
+
+                filtered.forEach(({ track, idx }) => {
+                    const isActive = idx === currentTrackIndex;
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                        isActive ? 'border-[var(--accent)] text-accent' : 'panel-alt hover:border-[var(--accent)]'
+                    }`;
+                    if (isActive) row.style.backgroundColor = 'var(--accent-glow)';
+
+                    const plActionBtn = activePl
+                        ? `<button type="button" class="btn-pl-remove p-1.5 rounded-lg hover:bg-black/25" style="color: var(--danger);" title="Keluarkan dari playlist"><i class="ph ph-minus-circle text-base"></i></button>`
+                        : customPlaylists.length > 0
+                            ? `<button type="button" class="btn-pl-add p-1.5 rounded-lg text-muted hover:text-[var(--accent)] hover:bg-black/25" title="Tambah ke playlist terakhir"><i class="ph ph-list-plus text-base"></i></button>`
+                            : '';
+
+                    const delBtn = track.type === 'local'
+                        ? `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus lagu"><i class="ph ph-trash text-base"></i></button>`
+                        : `<span class="text-[11px] font-vt text-muted pr-1">${formatTime(track.duration)}</span>`;
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: ${isActive ? 'var(--accent)' : 'rgba(0,0,0,0.28)'}; color: ${isActive ? 'var(--bg-main)' : 'var(--text-muted)'};">
+                                <i class="ph-fill ${isActive && isPlaying ? 'ph-waveform' : 'ph-music-note'} text-base"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${track.title}</div>
+                                <div class="text-[10px] text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    <span class="uppercase px-1 rounded border border-theme text-[9px]">${track.type}</span>
+                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${track.folder}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0">${plActionBtn}${delBtn}</div>
+                    `;
+
+                    row.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        if (idx === currentTrackIndex) isPlaying ? pauseTrack() : playTrack();
+                        else loadTrack(idx, true);
+                    });
+
+                    const addBtn = row.querySelector('.btn-pl-add');
+                    if (addBtn) {
+                        addBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const target = customPlaylists[customPlaylists.length - 1];
+                            if (!target.trackIds.includes(track.id)) {
+                                target.trackIds.push(track.id);
+                                savePlaylists();
+                                renderTrackList();
+                                showToast(`Ditambahkan ke "${target.name}".`);
+                            } else {
+                                showToast(`Sudah ada di "${target.name}".`);
+                            }
+                        });
+                    }
+
+                    const remPlBtn = row.querySelector('.btn-pl-remove');
+                    if (remPlBtn && activePl) {
+                        remPlBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            activePl.trackIds = activePl.trackIds.filter((id) => id !== track.id);
+                            savePlaylists();
+                            renderTrackList();
+                            showToast(`Dihapus dari "${activePl.name}".`);
+                        });
+                    }
+
+                    const delTrackBtn = row.querySelector('.btn-del-track');
+                    if (delTrackBtn) {
+                        delTrackBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (track.url) URL.revokeObjectURL(track.url);
+                            customPlaylists.forEach((pl) => {
+                                pl.trackIds = pl.trackIds.filter((id) => id !== track.id);
+                            });
+                            savePlaylists();
+                            tracks.splice(idx, 1);
+                            if (idx === currentTrackIndex) loadTrack(0, false);
+                            else if (idx < currentTrackIndex) currentTrackIndex--;
+                            updateFolderBanner();
+                            renderTrackList();
+                            showToast('Lagu dihapus dari daftar putar.');
+                        });
+                    }
+
+                    el.trackList.appendChild(row);
+                });
+
+                renderMobileQueue();
+            }
+
+            function renderMobileQueue() {
+                if (!el.mobileTrackList) return;
+                el.mobileTrackList.innerHTML = '';
+
+                if (el.mobileQueueCount) {
+                    el.mobileQueueCount.textContent = `${tracks.length} lagu`;
+                }
+
+                if (tracks.length === 0) {
+                    el.mobileTrackList.innerHTML = `<div class="text-center text-xs text-muted py-4 border border-dashed border-theme rounded-xl">Belum ada lagu di antrean.</div>`;
+                    return;
+                }
+
+                tracks.forEach((track, idx) => {
+                    const isActive = idx === currentTrackIndex;
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                        isActive ? 'border-[var(--accent)] text-accent' : 'panel-alt hover:border-[var(--accent)]'
+                    }`;
+                    if (isActive) row.style.backgroundColor = 'var(--accent-glow)';
+
+                    const sourceLabel = track.type === 'local' ? 'Lokal' : 'Beat Bawaan';
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: ${isActive ? 'var(--accent)' : 'rgba(0,0,0,0.28)'}; color: ${isActive ? 'var(--bg-main)' : 'var(--text-muted)'};">
+                                <i class="ph-fill ${isActive && isPlaying ? 'ph-waveform' : 'ph-music-note'} text-base"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${track.title}</div>
+                                <div class="text-[10px] text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    <span class="px-1.5 rounded border border-theme text-[9px]">${sourceLabel}</span>
+                                    ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${track.folder}</span>` : `<span class="truncate max-w-[130px]">${track.artist}</span>`}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-vt text-muted pr-1 shrink-0">${track.type === 'local' && !track.duration ? 'MP3' : formatTime(track.duration)}</span>
+                    `;
+
+                    row.addEventListener('click', () => {
+                        if (idx === currentTrackIndex) isPlaying ? pauseTrack() : playTrack();
+                        else loadTrack(idx, true);
+                    });
+
+                    el.mobileTrackList.appendChild(row);
+                });
+            }
+
+            if (el.newPlaylistBtn) {
+                el.newPlaylistBtn.addEventListener('click', () => {
+                    editingPlaylistId = null;
+                    if (el.playlistNameInput) el.playlistNameInput.value = '';
+                    if (el.playlistForm) {
+                        el.playlistForm.classList.remove('hidden');
+                        el.playlistForm.classList.add('flex');
+                    }
+                    if (el.playlistNameInput) el.playlistNameInput.focus();
+                });
+            }
+
+            if (el.renamePlaylistBtn) {
+                el.renamePlaylistBtn.addEventListener('click', () => {
+                    const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
+                    if (!activePl) return;
+                    editingPlaylistId = activePl.id;
+                    if (el.playlistNameInput) el.playlistNameInput.value = activePl.name;
+                    if (el.playlistForm) {
+                        el.playlistForm.classList.remove('hidden');
+                        el.playlistForm.classList.add('flex');
+                    }
+                    if (el.playlistNameInput) el.playlistNameInput.focus();
+                });
+            }
+
+            if (el.deletePlaylistBtn) {
+                el.deletePlaylistBtn.addEventListener('click', () => {
+                    const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
+                    if (!activePl) return;
+                    customPlaylists = customPlaylists.filter((p) => p.id !== activePlaylistId);
+                    activePlaylistId = 'all';
+                    savePlaylists();
+                    renderTrackList();
+                    showToast(`Playlist "${activePl.name}" dihapus.`);
+                });
+            }
+
+            if (el.savePlaylistBtn) {
+                el.savePlaylistBtn.addEventListener('click', () => {
+                    const name = (el.playlistNameInput?.value || '').trim();
+                    if (!name) {
+                        showToast('Nama playlist tidak boleh kosong.');
+                        return;
+                    }
+                    if (editingPlaylistId) {
+                        const pl = customPlaylists.find((p) => p.id === editingPlaylistId);
+                        if (pl) pl.name = name;
+                        showToast(`Playlist diubah menjadi "${name}".`);
+                    } else {
+                        const newPl = { id: `pl-${Date.now()}`, name, trackIds: [] };
+                        customPlaylists.push(newPl);
+                        activePlaylistId = newPl.id;
+                        showToast(`Playlist "${name}" dibuat!`);
+                    }
+                    savePlaylists();
+                    if (el.playlistForm) {
+                        el.playlistForm.classList.add('hidden');
+                        el.playlistForm.classList.remove('flex');
+                    }
+                    renderTrackList();
+                });
+            }
+
+            if (el.cancelPlaylistBtn) {
+                el.cancelPlaylistBtn.addEventListener('click', () => {
+                    if (el.playlistForm) {
+                        el.playlistForm.classList.add('hidden');
+                        el.playlistForm.classList.remove('flex');
+                    }
+                });
+            }
+
+            if (el.searchInput) {
+                el.searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value;
+                    renderTrackList();
+                });
+            }
+
+            // Spacebar shortcut for play/pause
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                    isPlaying ? pauseTrack() : playTrack();
+                }
+            });
+
+            // =========================================================
+            // 12. INITIALIZATION
+            // =========================================================
+            applyTheme(safeGetStorage(STORAGE_THEME_KEY, 'amber'));
+            applyCrt(safeGetStorage(STORAGE_CRT_KEY, '1') === '1');
+            applyVolume();
+            updateFolderBanner();
+            loadTrack(0, false);
+            syncViewDisplay();
+        });
+    </script>
+</body>
+</html>
