@@ -197,11 +197,6 @@
         .playing .viz-bar:nth-child(6) { animation-duration: 0.8s; animation-delay: 0.25s; }
         .playing .viz-bar:nth-child(7) { animation-duration: 1.1s; animation-delay: 0.08s; }
 
-        .dropzone-active {
-            border-color: var(--accent) !important;
-            background-color: var(--accent-glow) !important;
-        }
-
         /* =========================================================
            5. LCD DISPLAY
            ========================================================= */
@@ -372,10 +367,6 @@
         <span id="toastMessage" class="leading-snug">Notifikasi</span>
     </div>
 
-    <!-- Hidden File Inputs -->
-    <input type="file" id="folderUpload" webkitdirectory directory multiple class="hidden">
-    <input type="file" id="mp3Upload" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,.webm,audio/*" multiple class="hidden">
-
     <!-- Hidden HTML5 Audio Player -->
     <audio id="audioPlayer" preload="metadata"></audio>
 
@@ -413,7 +404,7 @@
                 <!-- Drop Zone & Cassette Visual -->
                 <div id="dropZone" class="w-full border-2 border-dashed border-theme rounded-2xl p-4 sm:p-5 transition-colors" style="background-color: rgba(0,0,0,0.16);">
                     <p class="text-[10px] text-center text-muted uppercase tracking-widest mb-3">
-                        Tarik &amp; lepas file audio atau folder musik di sini
+                        Pindai musik di HP lewat menu Pengaturan
                     </p>
 
                     <div id="cassetteDeck" class="cassette-shell relative mx-auto max-w-sm rounded-xl p-3 sm:p-4">
@@ -576,14 +567,14 @@
                     <!-- Search Bar -->
                     <div class="relative">
                         <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
-                        <input type="text" id="searchInput" placeholder="Cari judul lagu atau nama folder..." class="w-full rounded-xl pl-9 pr-3 py-2 text-xs text-main border border-theme outline-none focus:border-[var(--accent)]" style="background-color: var(--bg-main);">
+                        <input type="text" id="searchInput" placeholder="Cari judul lagu, artis, atau folder..." class="w-full rounded-xl pl-9 pr-3 py-2 text-xs text-main border border-theme outline-none focus:border-[var(--accent)]" style="background-color: var(--bg-main);">
                     </div>
 
-                    <!-- Detected Folder Summary Banner -->
+                    <!-- Detected Music Summary Banner -->
                     <div id="folderBanner" class="hidden panel-alt rounded-xl px-3 py-2 items-center justify-between gap-2 text-xs" style="border-color: var(--accent);">
                         <div class="flex items-center gap-2 min-w-0">
-                            <i class="ph-fill ph-folder text-accent text-base shrink-0"></i>
-                            <span id="folderBannerText" class="truncate text-main">Folder terdeteksi</span>
+                            <i class="ph-fill ph-music-note text-accent text-base shrink-0"></i>
+                            <span id="folderBannerText" class="truncate text-main">Musik HP terdeteksi</span>
                         </div>
                         <button id="bannerClearBtn" type="button" class="text-[10px] hover:underline shrink-0 font-bold" style="color: var(--danger);">
                             Bersihkan
@@ -646,38 +637,28 @@
                         <i class="ph ph-gear text-base"></i> Pengaturan
                     </h3>
 
-                    <!-- 1. Folder Musik -->
+                    <!-- 1. Musik di HP -->
                     <div class="panel-alt rounded-xl p-4 space-y-3">
                         <div class="flex items-center gap-2 text-sm font-bold">
-                            <i class="ph-fill ph-folder-open text-accent text-lg"></i> Folder Musik
+                            <i class="ph-fill ph-folder-open text-accent text-lg"></i> Musik di HP
                         </div>
                         <p class="text-[11px] text-muted leading-relaxed">
-                            Pindai folder beserta subfolder secara rekursif untuk format .mp3, .wav, .ogg, .m4a, .flac, .aac, dan .webm.
+                            Pindai data musik yang tersimpan di HP Android (.mp3, .wav, .ogg, .m4a, .flac, .aac, .webm) lalu tampilkan di daftar putar.
                         </p>
                         <div class="flex flex-wrap gap-2">
-                            <button id="scanFolderBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                                <i class="ph ph-folder-plus text-base"></i> Pilih Folder Musik
+                            <button id="scanMusicBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                                <i class="ph ph-magnifying-glass text-base"></i> <span id="scanMusicBtnText">Scan Musik di HP</span>
                             </button>
                             <button id="settingsClearBtn" type="button" class="btn-retro px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" style="color: var(--danger);">
-                                <i class="ph ph-trash text-base"></i> Bersihkan Folder
+                                <i class="ph ph-trash text-base"></i> Bersihkan Daftar
                             </button>
                         </div>
                         <div id="settingsFolderStatus" class="text-[11px] text-muted px-3 py-2 rounded-lg border border-theme" style="background-color: var(--bg-main);">
-                            Belum ada folder lokal yang dimuat.
+                            Belum ada musik dari HP yang dimuat.
                         </div>
                     </div>
 
-                    <!-- 2. Tambah File Audio -->
-                    <div class="panel-alt rounded-xl p-4 space-y-3">
-                        <div class="flex items-center gap-2 text-sm font-bold">
-                            <i class="ph-fill ph-file-audio text-accent text-lg"></i> Tambah File MP3/Audio
-                        </div>
-                        <label for="mp3Upload" class="btn-retro inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
-                            <i class="ph ph-upload-simple text-accent text-base"></i> Pilih File Audio
-                        </label>
-                    </div>
-
-                    <!-- 3. Palet Warna -->
+                    <!-- 2. Palet Warna -->
                     <div class="panel-alt rounded-xl p-4 space-y-3">
                         <div class="flex items-center gap-2 text-sm font-bold">
                             <i class="ph-fill ph-palette text-accent text-lg"></i> Palet Warna
@@ -774,7 +755,6 @@
             // =========================================================
             // 1. CONSTANTS & SAFE STORAGE HELPERS
             // =========================================================
-            const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac', '.webm'];
             const STORAGE_THEME_KEY = 'kasetlofi_theme_v2';
             const STORAGE_PLAYLISTS_KEY = 'kasetlofi_playlists_v2';
             const STORAGE_CRT_KEY = 'kasetlofi_crt_v2';
@@ -809,8 +789,6 @@
                 toast: byId('toast'),
                 toastMessage: byId('toastMessage'),
                 audioPlayer: byId('audioPlayer'),
-                folderUpload: byId('folderUpload'),
-                mp3Upload: byId('mp3Upload'),
                 activeViewBadge: byId('activeViewBadge'),
 
                 viewPlayer: byId('viewPlayer'),
@@ -818,7 +796,6 @@
                 viewAmbient: byId('viewAmbient'),
                 viewSettings: byId('viewSettings'),
 
-                dropZone: byId('dropZone'),
                 cassetteDeck: byId('cassetteDeck'),
                 tapeTypeBadge: byId('tapeTypeBadge'),
                 cassetteArtist: byId('cassetteArtist'),
@@ -866,7 +843,8 @@
                 cafeVal: byId('cafeVal'),
                 resetAmbientBtn: byId('resetAmbientBtn'),
 
-                scanFolderBtn: byId('scanFolderBtn'),
+                scanMusicBtn: byId('scanMusicBtn'),
+                scanMusicBtnText: byId('scanMusicBtnText'),
                 settingsClearBtn: byId('settingsClearBtn'),
                 settingsFolderStatus: byId('settingsFolderStatus')
             };
@@ -920,6 +898,7 @@
             let isMuted = false;
             let activeFolderName = '';
             let toastTimer = null;
+            let isScanningMusic = false;
 
             let customPlaylists = [];
             try {
@@ -960,14 +939,8 @@
                 return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
             }
 
-            function isAudioFile(name) {
-                if (!name) return false;
-                const lower = name.toLowerCase();
-                return AUDIO_EXTENSIONS.some((ext) => lower.endsWith(ext));
-            }
-
             function cleanTitle(filename) {
-                return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Lagu Tanpa Judul';
+                return (filename || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Lagu Tanpa Judul';
             }
 
             function isDesktop() {
@@ -1363,7 +1336,7 @@
                     stopSynthEngine();
                     el.audioPlayer.play().catch(() => {
                         isPlaying = false;
-                        showToast('Gagal memutar file audio. Coba pilih file lain.');
+                        showToast('Gagal memutar lagu ini. Coba scan ulang musik di HP.');
                         updateTransportUI();
                     });
                 } else {
@@ -1497,12 +1470,37 @@
             }
 
             // =========================================================
-            // 10. FOLDER & FILE SCANNING (Recursive)
+            // 10. SCAN MUSIK DI HP ANDROID (MediaStore via plugin native)
             // =========================================================
+            const DEVICE_MUSIC_LABEL = 'Musik HP';
+            const BUILTIN_COUNT = BUILTIN_TRACKS.length;
+
+            function getMusicScanner() {
+                const cap = window.Capacitor;
+                if (!cap || !cap.Plugins || !cap.Plugins.MusicScanner) return null;
+                const scanner = cap.Plugins.MusicScanner;
+                if (typeof scanner.scan !== 'function') return null;
+                return {
+                    scan: () => scanner.scan(),
+                    convertFileSrc: typeof cap.convertFileSrc === 'function' ? (uri) => cap.convertFileSrc(uri) : (uri) => uri
+                };
+            }
+
+            function setScanningState(scanning) {
+                isScanningMusic = scanning;
+                if (el.scanMusicBtn) {
+                    el.scanMusicBtn.disabled = scanning;
+                    el.scanMusicBtn.classList.toggle('opacity-60', scanning);
+                }
+                if (el.scanMusicBtnText) {
+                    el.scanMusicBtnText.textContent = scanning ? 'Memindai...' : 'Scan Musik di HP';
+                }
+            }
+
             function updateFolderBanner() {
                 const localCount = tracks.filter((t) => t.type === 'local').length;
                 if (localCount > 0) {
-                    const text = `${activeFolderName || 'File Lokal'} • ${localCount} lagu dimuat`;
+                    const text = `${activeFolderName || DEVICE_MUSIC_LABEL} • ${localCount} lagu dimuat`;
                     if (el.folderBannerText) el.folderBannerText.textContent = text;
                     if (el.folderBanner) {
                         el.folderBanner.classList.remove('hidden');
@@ -1514,177 +1512,92 @@
                         el.folderBanner.classList.add('hidden');
                         el.folderBanner.classList.remove('flex');
                     }
-                    if (el.settingsFolderStatus) el.settingsFolderStatus.textContent = 'Belum ada folder lokal yang dimuat.';
+                    if (el.settingsFolderStatus) el.settingsFolderStatus.textContent = 'Belum ada musik dari HP yang dimuat.';
                 }
             }
 
-            function addLocalFiles(fileItems, folderLabel = '') {
-                const added = [];
-                fileItems.forEach(({ file, folder }) => {
-                    if (!isAudioFile(file.name)) return;
-                    const id = `local-${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-                    const url = URL.createObjectURL(file);
-                    const track = {
-                        id,
-                        title: cleanTitle(file.name),
-                        artist: folder ? folder : 'File Lokal',
-                        folder: folder || '',
-                        type: 'local',
-                        url,
-                        duration: 0
-                    };
-                    tracks.push(track);
-                    added.push(track);
+            function applyScannedTracks(scannedTracks) {
+                const wasLocal = tracks[currentTrackIndex]?.type === 'local';
+
+                tracks.forEach((t) => {
+                    if (t.type === 'local' && t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
                 });
 
-                if (added.length === 0) {
-                    showToast('Tidak ditemukan file audio yang didukung.');
+                const scanner = getMusicScanner();
+                const convert = scanner ? scanner.convertFileSrc : (uri) => uri;
+                const nextTracks = [...BUILTIN_TRACKS];
+
+                (Array.isArray(scannedTracks) ? scannedTracks : []).forEach((item) => {
+                    if (!item || !item.contentUri) return;
+                    nextTracks.push({
+                        id: `media-${item.id}`,
+                        mediaId: item.id,
+                        title: (item.title && String(item.title).trim()) || cleanTitle(item.fileName),
+                        artist: (item.artist && String(item.artist).trim()) || 'Artis Tidak Dikenal',
+                        folder: item.folder || '',
+                        type: 'local',
+                        url: convert(item.contentUri),
+                        contentUri: item.contentUri,
+                        duration: Number(item.duration) || 0
+                    });
+                });
+
+                tracks = nextTracks;
+                activeFolderName = tracks.length > BUILTIN_COUNT ? DEVICE_MUSIC_LABEL : '';
+
+                if (tracks.length <= BUILTIN_COUNT) {
+                    if (wasLocal) loadTrack(0, false);
+                    else {
+                        currentTrackIndex = Math.min(currentTrackIndex, tracks.length - 1);
+                        updateFolderBanner();
+                        renderTrackList();
+                    }
+                    showToast('Tidak ada musik yang ditemukan di HP.');
                     return;
                 }
 
-                if (folderLabel) activeFolderName = folderLabel;
-                else if (!activeFolderName) activeFolderName = 'File Lokal';
-
+                loadTrack(BUILTIN_COUNT, false);
                 updateFolderBanner();
                 renderTrackList();
-                showToast(`${added.length} lagu berhasil ditambahkan!`);
+                showToast(`${tracks.length - BUILTIN_COUNT} lagu ditemukan di HP.`);
+            }
 
-                if (tracks.length === BUILTIN_TRACKS.length + added.length) {
-                    loadTrack(BUILTIN_TRACKS.length, false);
+            async function scanDeviceMusic() {
+                if (isScanningMusic) return;
+                const scanner = getMusicScanner();
+                if (!scanner) {
+                    showToast('Scan musik hanya tersedia di aplikasi Android.');
+                    return;
+                }
+                setScanningState(true);
+                showToast('Memindai musik di HP...');
+                try {
+                    const result = await scanner.scan();
+                    applyScannedTracks(result && result.tracks);
+                } catch (err) {
+                    const message = (err && (err.message || err.errorMessage)) || 'Gagal memindai musik di HP.';
+                    showToast(message);
+                } finally {
+                    setScanningState(false);
                 }
             }
 
             function clearLocalTracks() {
                 const wasLocal = tracks[currentTrackIndex]?.type === 'local';
                 tracks.forEach((t) => {
-                    if (t.type === 'local' && t.url) URL.revokeObjectURL(t.url);
+                    if (t.type === 'local' && t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
                 });
                 tracks = [...BUILTIN_TRACKS];
                 activeFolderName = '';
                 updateFolderBanner();
                 if (wasLocal) loadTrack(0, false);
                 else renderTrackList();
-                showToast('Semua lagu & folder lokal dibersihkan.');
+                showToast('Daftar musik HP dibersihkan.');
             }
 
-            async function scanDirectoryHandle(dirHandle, path = '') {
-                const found = [];
-                const folderName = path ? `${path}/${dirHandle.name}` : dirHandle.name;
-                for await (const entry of dirHandle.values()) {
-                    if (entry.kind === 'file') {
-                        const file = await entry.getFile();
-                        if (isAudioFile(file.name)) found.push({ file, folder: folderName });
-                    } else if (entry.kind === 'directory') {
-                        const sub = await scanDirectoryHandle(entry, folderName);
-                        found.push(...sub);
-                    }
-                }
-                return found;
-            }
-
-            if (el.scanFolderBtn) {
-                el.scanFolderBtn.addEventListener('click', async () => {
-                    if (typeof window.showDirectoryPicker === 'function') {
-                        try {
-                            const dirHandle = await window.showDirectoryPicker();
-                            showToast(`Memindai folder "${dirHandle.name}"...`);
-                            const files = await scanDirectoryHandle(dirHandle);
-                            addLocalFiles(files, dirHandle.name);
-                        } catch (err) {
-                            if (err && err.name === 'AbortError') return;
-                            if (el.folderUpload) el.folderUpload.click();
-                        }
-                    } else if (el.folderUpload) {
-                        el.folderUpload.click();
-                    }
-                });
-            }
-
-            if (el.folderUpload) {
-                el.folderUpload.addEventListener('change', (e) => {
-                    const files = Array.from(e.target.files || []);
-                    if (files.length === 0) return;
-                    const firstRel = files[0].webkitRelativePath || '';
-                    const rootFolder = firstRel.split('/')[0] || 'Folder Musik';
-                    const items = files.map((file) => {
-                        const rel = file.webkitRelativePath || '';
-                        const parts = rel.split('/');
-                        parts.pop();
-                        return { file, folder: parts.join('/') || rootFolder };
-                    });
-                    addLocalFiles(items, rootFolder);
-                    e.target.value = '';
-                });
-            }
-
-            if (el.mp3Upload) {
-                el.mp3Upload.addEventListener('change', (e) => {
-                    const files = Array.from(e.target.files || []);
-                    if (files.length === 0) return;
-                    addLocalFiles(files.map((file) => ({ file, folder: '' })));
-                    e.target.value = '';
-                });
-            }
-
+            if (el.scanMusicBtn) el.scanMusicBtn.addEventListener('click', scanDeviceMusic);
             if (el.bannerClearBtn) el.bannerClearBtn.addEventListener('click', clearLocalTracks);
             if (el.settingsClearBtn) el.settingsClearBtn.addEventListener('click', clearLocalTracks);
-
-            // Drag & Drop (Files & Recursive Folders)
-            function readEntryRecursively(entry, path = '') {
-                return new Promise((resolve) => {
-                    if (entry.isFile) {
-                        entry.file((file) => {
-                            resolve(isAudioFile(file.name) ? [{ file, folder: path }] : []);
-                        }, () => resolve([]));
-                    } else if (entry.isDirectory) {
-                        const reader = entry.createReader();
-                        const newPath = path ? `${path}/${entry.name}` : entry.name;
-                        const allEntries = [];
-                        const readBatch = () => {
-                            reader.readEntries(async (entries) => {
-                                if (!entries.length) {
-                                    const results = await Promise.all(allEntries.map((ent) => readEntryRecursively(ent, newPath)));
-                                    resolve(results.flat());
-                                    return;
-                                }
-                                allEntries.push(...entries);
-                                readBatch();
-                            }, () => resolve([]));
-                        };
-                        readBatch();
-                    } else {
-                        resolve([]);
-                    }
-                });
-            }
-
-            if (el.dropZone) {
-                ['dragenter', 'dragover'].forEach((evt) => {
-                    el.dropZone.addEventListener(evt, (e) => {
-                        e.preventDefault();
-                        el.dropZone.classList.add('dropzone-active');
-                    });
-                });
-                ['dragleave', 'drop'].forEach((evt) => {
-                    el.dropZone.addEventListener(evt, (e) => {
-                        e.preventDefault();
-                        el.dropZone.classList.remove('dropzone-active');
-                    });
-                });
-                el.dropZone.addEventListener('drop', async (e) => {
-                    const dt = e.dataTransfer;
-                    if (!dt) return;
-                    if (dt.items && dt.items.length > 0 && typeof dt.items[0].webkitGetAsEntry === 'function') {
-                        const entries = Array.from(dt.items).map((item) => item.webkitGetAsEntry()).filter(Boolean);
-                        const nested = await Promise.all(entries.map((entry) => readEntryRecursively(entry)));
-                        const flat = nested.flat();
-                        const folderName = entries.find((ent) => ent.isDirectory)?.name || '';
-                        addLocalFiles(flat, folderName);
-                    } else if (dt.files && dt.files.length > 0) {
-                        addLocalFiles(Array.from(dt.files).map((file) => ({ file, folder: '' })));
-                    }
-                });
-            }
 
             // =========================================================
             // 11. PLAYLIST MANAGEMENT
@@ -1772,7 +1685,7 @@
                             : '';
 
                     const delBtn = track.type === 'local'
-                        ? `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus lagu"><i class="ph ph-trash text-base"></i></button>`
+                        ? `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus dari daftar"><i class="ph ph-trash text-base"></i></button>`
                         : `<span class="text-[11px] font-vt text-muted pr-1">${formatTime(track.duration)}</span>`;
 
                     row.innerHTML = `
@@ -1783,7 +1696,7 @@
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold truncate">${track.title}</div>
                                 <div class="text-[10px] text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="uppercase px-1 rounded border border-theme text-[9px]">${track.type}</span>
+                                    <span class="uppercase px-1 rounded border border-theme text-[9px]">${track.type === 'local' ? 'HP' : track.type}</span>
                                     ${track.folder ? `<span class="px-1.5 rounded border border-theme text-accent text-[9px] truncate max-w-[130px]"><i class="ph ph-folder mr-0.5"></i>${track.folder}</span>` : ''}
                                 </div>
                             </div>
@@ -1828,7 +1741,7 @@
                     if (delTrackBtn) {
                         delTrackBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            if (track.url) URL.revokeObjectURL(track.url);
+                            if (track.url && track.url.startsWith('blob:')) URL.revokeObjectURL(track.url);
                             customPlaylists.forEach((pl) => {
                                 pl.trackIds = pl.trackIds.filter((id) => id !== track.id);
                             });
@@ -1869,7 +1782,7 @@
                     }`;
                     if (isActive) row.style.backgroundColor = 'var(--accent-glow)';
 
-                    const sourceLabel = track.type === 'local' ? 'Lokal' : 'Beat Bawaan';
+                    const sourceLabel = track.type === 'local' ? 'Musik HP' : 'Beat Bawaan';
 
                     row.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">

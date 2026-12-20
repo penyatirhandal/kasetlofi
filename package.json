@@ -1,11 +1,12 @@
 {
   "name": "kasetlofi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "KasetLofi.fm — Pemutar MP3 Retro Lofi (web app + Capacitor Android)",
   "private": true,
   "scripts": {
+    "sync:web": "sed -e 's|\"vendor/|\"www/vendor/|g' www/index.html > kasetlofi.html",
     "sync": "cap sync android",
-    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug",
+    "build:apk": "npm run sync:web && cap sync android && cd android && ./gradlew assembleDebug",
     "open:android": "cap open android"
   },
   "keywords": [
