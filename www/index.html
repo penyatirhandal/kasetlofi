@@ -501,6 +501,50 @@
             color: var(--text-main);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
         }
+
+        /* Playlist Picker Modal */
+        #playlistPickerModal {
+            z-index: 95;
+        }
+
+        #playlistPickerBackdrop {
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+
+        #playlistPickerCard {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+        }
+
+        #playlistPickerOptions {
+            max-height: 15rem;
+            overflow-y: auto;
+        }
+
+        .playlist-picker-row {
+            background-color: var(--bg-panel-alt);
+            border: 1px solid var(--border-color);
+        }
+
+        .playlist-picker-row:hover {
+            border-color: var(--accent);
+        }
+
+        .playlist-picker-row.is-selected {
+            border-color: var(--accent);
+            background-color: var(--accent-glow);
+        }
+
+        .playlist-picker-checkbox {
+            width: 1.05rem;
+            height: 1.05rem;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="flex flex-col items-center justify-start lg:justify-center select-none">
@@ -512,6 +556,29 @@
     <div id="toast" class="toast-box fixed top-4 right-4 z-[100] hidden items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm max-w-[90vw]">
         <i class="ph ph-info text-accent text-lg shrink-0"></i>
         <span id="toastMessage" class="leading-snug">Notifikasi</span>
+    </div>
+
+    <!-- Add to Playlist Modal -->
+    <div id="playlistPickerModal" class="fixed inset-0 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="playlistPickerTitle">
+        <div id="playlistPickerBackdrop" class="absolute inset-0"></div>
+        <div id="playlistPickerCard" class="relative w-full max-w-sm rounded-2xl p-4">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="min-w-0">
+                    <h3 id="playlistPickerTitle" class="text-sm font-bold text-accent flex items-center gap-1.5">
+                        <i class="ph ph-list-plus text-base"></i> Tambah ke Playlist
+                    </h3>
+                    <p id="playlistPickerTrack" class="text-[11px] text-muted truncate mt-1"></p>
+                </div>
+                <button id="playlistPickerCloseBtn" type="button" class="btn-retro w-7 h-7 rounded-lg flex items-center justify-center shrink-0" title="Tutup" aria-label="Tutup">
+                    <i class="ph ph-x text-sm"></i>
+                </button>
+            </div>
+            <div id="playlistPickerOptions" class="flex flex-col gap-2 pr-0.5"></div>
+            <div class="flex items-center gap-2 mt-4">
+                <button id="playlistPickerCancelBtn" type="button" class="btn-retro flex-1 py-2.5 rounded-xl text-xs font-bold">Batal</button>
+                <button id="playlistPickerSaveBtn" type="button" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold">Simpan</button>
+            </div>
+        </div>
     </div>
 
     <!-- Hidden HTML5 Audio Player -->
@@ -1021,6 +1088,13 @@
                 playlistNameInput: byId('playlistNameInput'),
                 savePlaylistBtn: byId('savePlaylistBtn'),
                 cancelPlaylistBtn: byId('cancelPlaylistBtn'),
+                playlistPickerModal: byId('playlistPickerModal'),
+                playlistPickerBackdrop: byId('playlistPickerBackdrop'),
+                playlistPickerCloseBtn: byId('playlistPickerCloseBtn'),
+                playlistPickerTrack: byId('playlistPickerTrack'),
+                playlistPickerOptions: byId('playlistPickerOptions'),
+                playlistPickerCancelBtn: byId('playlistPickerCancelBtn'),
+                playlistPickerSaveBtn: byId('playlistPickerSaveBtn'),
                 activePlaylistActions: byId('activePlaylistActions'),
                 activePlaylistLabel: byId('activePlaylistLabel'),
                 renamePlaylistBtn: byId('renamePlaylistBtn'),
@@ -1064,6 +1138,7 @@
             let searchQuery = '';
             let activePlaylistId = 'all';
             let editingPlaylistId = null;
+            let playlistPickerTrackId = null;
             let masterVolume = 0.7;
             let isMuted = false;
             let activeFolderName = '';
@@ -1712,6 +1787,7 @@
             }
 
             function applyScannedTracks(scannedTracks) {
+                closePlaylistPicker();
                 const currentId = tracks[currentTrackIndex]?.id || null;
 
                 tracks.forEach((t) => {
@@ -1778,6 +1854,7 @@
             }
 
             function clearLocalTracks() {
+                closePlaylistPicker();
                 tracks.forEach((t) => {
                     if (t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
                 });
@@ -1852,6 +1929,100 @@
                 }
             }
 
+            function openPlaylistPicker(track) {
+                if (!track || !el.playlistPickerModal || !el.playlistPickerOptions) return;
+                playlistPickerTrackId = track.id;
+                if (el.playlistPickerTrack) {
+                    el.playlistPickerTrack.textContent = `${track.title}${track.artist ? ' • ' + track.artist : ''}`;
+                }
+                el.playlistPickerOptions.innerHTML = '';
+                customPlaylists.forEach((pl) => {
+                    const hasTrack = pl.trackIds.includes(track.id);
+                    const existingCount = pl.trackIds.filter((id) => tracks.some((t) => t.id === id)).length;
+                    const row = document.createElement('label');
+                    row.className = 'playlist-picker-row flex items-center justify-between gap-2.5 p-2.5 rounded-xl cursor-pointer transition-colors';
+                    row.innerHTML = `
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" class="playlist-picker-checkbox" data-playlist-id="${escapeHtml(pl.id)}" ${hasTrack ? 'checked' : ''}>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold truncate text-main">${escapeHtml(pl.name)}</span>
+                                <span class="block text-[10px] text-muted mt-0.5">${existingCount} lagu${hasTrack ? ' • sudah ada' : ''}</span>
+                            </span>
+                        </span>
+                        <i class="ph ${hasTrack ? 'ph-check-circle text-accent' : 'ph-circle text-muted'} text-lg shrink-0"></i>
+                    `;
+                    const checkbox = row.querySelector('.playlist-picker-checkbox');
+                    const icon = row.querySelector('i');
+                    const syncRowState = () => {
+                        row.classList.toggle('is-selected', checkbox.checked);
+                        icon.className = `ph ${checkbox.checked ? 'ph-check-circle text-accent' : 'ph-circle text-muted'} text-lg shrink-0`;
+                    };
+                    checkbox.addEventListener('change', syncRowState);
+                    syncRowState();
+                    el.playlistPickerOptions.appendChild(row);
+                });
+                el.playlistPickerModal.classList.remove('hidden');
+                el.playlistPickerModal.classList.add('flex');
+                const firstCheckbox = el.playlistPickerOptions.querySelector('.playlist-picker-checkbox');
+                if (firstCheckbox) firstCheckbox.focus();
+            }
+
+            function closePlaylistPicker() {
+                playlistPickerTrackId = null;
+                if (!el.playlistPickerModal) return;
+                el.playlistPickerModal.classList.add('hidden');
+                el.playlistPickerModal.classList.remove('flex');
+            }
+
+            function savePlaylistPicker() {
+                const track = tracks.find((t) => t.id === playlistPickerTrackId);
+                if (!track) {
+                    closePlaylistPicker();
+                    return;
+                }
+                const checkboxes = [...(el.playlistPickerOptions?.querySelectorAll('.playlist-picker-checkbox') || [])];
+                const added = [];
+                const removed = [];
+                checkboxes.forEach((checkbox) => {
+                    const pl = customPlaylists.find((p) => p.id === checkbox.dataset.playlistId);
+                    if (!pl) return;
+                    const hasTrack = pl.trackIds.includes(track.id);
+                    if (checkbox.checked && !hasTrack) {
+                        pl.trackIds.push(track.id);
+                        added.push(pl.name);
+                    } else if (!checkbox.checked && hasTrack) {
+                        pl.trackIds = pl.trackIds.filter((id) => id !== track.id);
+                        removed.push(pl.name);
+                    }
+                });
+
+                if (added.length || removed.length) {
+                    savePlaylists();
+                    renderTrackList();
+                    const parts = [];
+                    if (added.length) {
+                        parts.push(added.length === 1
+                            ? `Ditambahkan ke "${added[0]}".`
+                            : `Ditambahkan ke ${added.length} playlist.`);
+                    }
+                    if (removed.length) {
+                        parts.push(removed.length === 1
+                            ? `Dihapus dari "${removed[0]}".`
+                            : `Dihapus dari ${removed.length} playlist.`);
+                    }
+                    closePlaylistPicker();
+                    showToast(parts.join(' '));
+                    return;
+                }
+
+                if (checkboxes.some((checkbox) => checkbox.checked)) {
+                    closePlaylistPicker();
+                    showToast('Lagu sudah ada di playlist yang dipilih.');
+                } else {
+                    showToast('Pilih minimal satu playlist.');
+                }
+            }
+
             function renderTrackList() {
                 renderPlaylistTabs();
                 if (!el.trackList) return;
@@ -1893,7 +2064,7 @@
                     const plActionBtn = activePl
                         ? `<button type="button" class="btn-pl-remove p-1.5 rounded-lg hover:bg-black/25" style="color: var(--danger);" title="Keluarkan dari playlist"><i class="ph ph-minus-circle text-base"></i></button>`
                         : customPlaylists.length > 0
-                            ? `<button type="button" class="btn-pl-add p-1.5 rounded-lg text-muted hover:text-[var(--accent)] hover:bg-black/25" title="Tambah ke playlist terakhir"><i class="ph ph-list-plus text-base"></i></button>`
+                            ? `<button type="button" class="btn-pl-add p-1.5 rounded-lg text-muted hover:text-[var(--accent)] hover:bg-black/25" title="Tambah ke playlist"><i class="ph ph-list-plus text-base"></i></button>`
                             : '';
 
                     const delBtn = `<button type="button" class="btn-del-track p-1.5 rounded-lg text-muted hover:bg-black/25" style="color: var(--danger);" title="Hapus dari daftar"><i class="ph ph-trash text-base"></i></button>`;
@@ -1923,16 +2094,23 @@
                     if (addBtn) {
                         addBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            const target = customPlaylists[customPlaylists.length - 1];
-                            if (!target) return;
-                            if (!target.trackIds.includes(track.id)) {
-                                target.trackIds.push(track.id);
-                                savePlaylists();
-                                renderTrackList();
-                                showToast(`Ditambahkan ke "${target.name}".`);
-                            } else {
-                                showToast(`Sudah ada di "${target.name}".`);
+                            if (!customPlaylists.length) {
+                                showToast('Belum ada playlist. Buat playlist dulu.');
+                                return;
                             }
+                            if (customPlaylists.length === 1) {
+                                const target = customPlaylists[0];
+                                if (!target.trackIds.includes(track.id)) {
+                                    target.trackIds.push(track.id);
+                                    savePlaylists();
+                                    renderTrackList();
+                                    showToast(`Ditambahkan ke "${target.name}".`);
+                                } else {
+                                    showToast(`Sudah ada di "${target.name}".`);
+                                }
+                                return;
+                            }
+                            openPlaylistPicker(track);
                         });
                     }
 
@@ -2068,6 +2246,7 @@
 
             if (el.deletePlaylistBtn) {
                 el.deletePlaylistBtn.addEventListener('click', () => {
+                    closePlaylistPicker();
                     const activePl = customPlaylists.find((p) => p.id === activePlaylistId);
                     if (!activePl) return;
                     customPlaylists = customPlaylists.filter((p) => p.id !== activePlaylistId);
@@ -2113,6 +2292,17 @@
                 });
             }
 
+            if (el.playlistPickerCancelBtn) el.playlistPickerCancelBtn.addEventListener('click', closePlaylistPicker);
+            if (el.playlistPickerCloseBtn) el.playlistPickerCloseBtn.addEventListener('click', closePlaylistPicker);
+            if (el.playlistPickerBackdrop) el.playlistPickerBackdrop.addEventListener('click', closePlaylistPicker);
+            if (el.playlistPickerSaveBtn) el.playlistPickerSaveBtn.addEventListener('click', savePlaylistPicker);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Escape' && el.playlistPickerModal && !el.playlistPickerModal.classList.contains('hidden')) {
+                    closePlaylistPicker();
+                }
+            });
+
             if (el.searchInput) {
                 el.searchInput.addEventListener('input', (e) => {
                     searchQuery = e.target.value;
@@ -2124,6 +2314,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
                     e.preventDefault();
+                    if (el.playlistPickerModal && !el.playlistPickerModal.classList.contains('hidden')) return;
                     togglePlayback();
                 }
             });

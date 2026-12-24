@@ -1,6 +1,6 @@
 {
   "name": "kasetlofi",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "KasetLofi.fm — Pemutar MP3 Retro Lofi (web app + Capacitor Android)",
   "private": true,
   "scripts": {
